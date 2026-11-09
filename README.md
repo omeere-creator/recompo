@@ -1,0 +1,53 @@
+# Recompo
+
+Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
+
+## Ce que fait l'app
+
+- **Aujourd'hui** : l'activité prévue selon la semaine type, la semaine du programme et sa phase, la régularité (séances de la semaine, semaines complètes d'affilée), les jauges nutrition, la pesée du matin et, le dimanche, le tour de taille.
+- **Séance** : 5 séances au choix.
+  - Salle A : haut du corps (tirage vertical, serratus punch, chest press, tirage horizontal, élévations latérales, curl marteau, triceps).
+  - Salle B : bas du corps et fessiers, adaptée au trochanter (isométrie contre le mur, presse, hip thrust, soulevé de terre jambes tendues, leg curl, Pallof press, mollets).
+  - Salle C : dos et épaules (tractions assistées, serratus punch, landmine press, rowing poitrine appuyée, face pull, élévation à la poulie, oiseau, dead bug).
+  - Maison haut et Maison bas : 20 minutes avec haltères, kettlebell et TRX.
+
+  Pour chaque exercice : un pictogramme du matériel, le réglage de la machine, les consignes pas à pas, un bouton pour prendre en photo ta propre machine, un lien vers des images. Chaque série se valide d'une touche (✓) et lance le minuteur de repos. L'app propose la charge du jour à partir de ta dernière séance :
+  - haut de la fourchette atteint sur toutes les séries : charge augmentée ;
+  - sinon : même charge, une répétition de plus ;
+  - douleur au-dessus de 3/10 la fois précédente : charge réduite.
+  En fin de séance, tu notes la douleur à l'épaule et à la hanche. En semaine 8 (décharge), le nombre de séries est divisé par deux.
+- **Calendrier** : chaque jour en vert (fait) ou en rouge (manqué), le taux de régularité du mois. Touche un jour pour voir la séance ou marquer le hockey, le HIIT ou la course comme faits.
+- **Nutrition** : jauges protéines et calories (cible plus haute les jours actifs), repas types et aliments à ajouter d'une touche, aliments personnels.
+- **Mesures** : poids moyen sur 7 jours, courbes par semaine, tour de taille, conseil d'ajustement.
+- **Réglages** (roue dentée en haut à droite) : semaine type, date de début, cibles, export et restauration des données.
+
+## Mise en ligne sur GitHub Pages
+
+1. Connecte-toi sur github.com.
+2. En haut à droite, clique sur **+**, puis **New repository**.
+3. Dans **Repository name**, tape `recompo`. Laisse **Public** coché (aucune donnée personnelle n'est dans le code ; tes données restent dans ton téléphone). Ne coche rien d'autre. Clique sur **Create repository**.
+4. Sur la page du dépôt vide, clique sur le lien **uploading an existing file**.
+5. Dépose les 6 fichiers : `index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`. Clique sur **Commit changes**.
+6. Clique sur l'onglet **Settings** du dépôt, puis sur **Pages** dans le menu de gauche.
+7. Sous **Build and deployment**, choisis **Source : Deploy from a branch**, puis la branche **main** et le dossier **/ (root)**. Clique sur **Save**.
+8. Attends une à deux minutes et recharge la page : l'adresse de l'app s'affiche en haut, de la forme `https://<ton-pseudo>.github.io/recompo/`.
+
+## Installation sur l'iPhone
+
+1. Ouvre l'adresse dans **Safari** (pas Chrome).
+2. Touche le bouton **Partager** (carré avec une flèche vers le haut).
+3. Fais défiler et choisis **Sur l'écran d'accueil**, puis **Ajouter**.
+
+Ouvre toujours l'app depuis cette icône : c'est là que tes données sont conservées. L'app fonctionne aussi sans réseau à la salle, une fois ouverte une première fois.
+
+## Photos des machines
+
+Dans une séance, touche **📷 Photo de ma machine** sous un exercice et photographie la machine de ta salle. La photo remplace le pictogramme. Touche-la pour l'agrandir. Les photos restent dans le téléphone et ne sont pas incluses dans l'export.
+
+## Sauvegarde
+
+Réglages → **Exporter mes données** crée un fichier `recompo-AAAA-MM-JJ.json` à enregistrer dans Fichiers ou iCloud Drive. **Restaurer une sauvegarde** le recharge, par exemple sur un nouveau téléphone. Fais un export toutes les 2 à 4 semaines.
+
+## Mettre à jour l'app
+
+Dans le dépôt, **Add file → Upload files**, dépose le nouvel `index.html`, puis **Commit changes**. Si la nouvelle version n'apparaît pas, ferme complètement l'app (balaye-la vers le haut) et rouvre-la. Pour forcer la mise à jour, change `recompo-v1` en `recompo-v2` dans `sw.js`.
