@@ -216,7 +216,9 @@ const ACT = {
   padel:{n:"Padel",e:"🎾"},crossfit:{n:"CrossFit",e:"💥"},
   hockey:{n:"Hockey",e:"🏑"},hiit:{n:"Cours HIIT",e:"🔥"},run:{n:"Course à pied",e:"🏃"},rest:{n:"Repos",e:"😴"}
 };
-const ACTIVE_KCAL=["A","B","C","MH","MB","padel","crossfit","hockey","hiit","run"];
+/* Supplément du jour : kcal et eau (ml). Ordres de grandeur, réglables. */
+const EXTRA={A:350,B:400,C:350,MH:100,MB:100,ABS:50,padel:450,crossfit:400,hockey:450,hiit:350,run:350};
+const WATERX={A:500,B:500,C:500,MH:250,MB:250,ABS:250,padel:750,crossfit:500,hockey:750,hiit:500,run:500};
 /* Menu par jour (0 = dimanche), sans poisson. Quantités pour une personne, poids crus. */
 const MENU={"1": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : poulet, riz, brocoli", "d": "150 g de blanc de poulet + 80 g de riz (poids cru) + 200 g de brocoli + 10 g d'huile d'olive. Poulet en dés à la poêle 8 à 10 min, riz et brocoli à l'eau ou à la vapeur.", "p": 44, "k": 595, "c": 70, "l": 14, "f": 6}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : omelette et salade", "d": "3 œufs + 60 g de jambon blanc + 60 g de pain complet + 200 g de salade et tomates + 5 g d'huile d'olive.", "p": 41, "k": 550, "c": 34, "l": 25, "f": 9}], "2": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : poulet, riz, brocoli", "d": "150 g de blanc de poulet + 80 g de riz (poids cru) + 200 g de brocoli + 10 g d'huile d'olive. Poulet en dés à la poêle 8 à 10 min, riz et brocoli à l'eau ou à la vapeur.", "p": 44, "k": 595, "c": 70, "l": 14, "f": 6}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : bœuf, pommes de terre, haricots verts", "d": "150 g de bœuf haché 5 % + 250 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive.", "p": 40, "k": 540, "c": 50, "l": 18, "f": 10}], "3": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : chili de bœuf", "d": "150 g de bœuf haché 5 % + 100 g de haricots rouges égouttés + 200 g de tomates concassées + 50 g de riz (cru) + 5 g d'huile. Fais revenir le bœuf, ajoute tomates, haricots et cumin, mijote 20 min.", "p": 46, "k": 590, "c": 64, "l": 14, "f": 11}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : dinde, semoule, légumes couscous", "d": "160 g de dinde + 65 g de semoule (cru) + 250 g de légumes à couscous (carotte, courgette, navet) + 8 g d'huile d'olive.", "p": 50, "k": 550, "c": 56, "l": 12, "f": 9}], "4": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : chili de bœuf", "d": "150 g de bœuf haché 5 % + 100 g de haricots rouges égouttés + 200 g de tomates concassées + 50 g de riz (cru) + 5 g d'huile. Fais revenir le bœuf, ajoute tomates, haricots et cumin, mijote 20 min.", "p": 46, "k": 590, "c": 64, "l": 14, "f": 11}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : pâtes bolognaise", "d": "130 g de bœuf haché 5 % + 70 g de pâtes (cru) + 150 g de tomates concassées + 100 g de courgettes + 5 g de parmesan + 5 g d'huile.", "p": 42, "k": 560, "c": 61, "l": 14, "f": 7}], "5": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : wraps à la dinde", "d": "2 wraps complets (60 g chacun) + 150 g de dinde grillée + 100 g de crudités + 50 g de fromage blanc 0 % + 15 g de feta. Fromage blanc, sel et citron pour la sauce.", "p": 54, "k": 625, "c": 66, "l": 14, "f": 8}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : filet mignon, patate douce, chou-fleur", "d": "160 g de filet mignon de porc + 250 g de patate douce + 200 g de chou-fleur + 8 g d'huile d'olive. Porc et patate douce au four, 180 °C, 30 min ; porc cuit à 70 °C à cœur.", "p": 42, "k": 530, "c": 56, "l": 14, "f": 12}], "6": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550, "c": 45, "l": 23, "f": 7}, {"n": "Midi : salade de lentilles et œufs", "d": "70 g de lentilles sèches (cuites 20 min à l'eau) + 2 œufs durs + 80 g de jambon blanc + 150 g de crudités + 8 g d'huile d'olive et vinaigre.", "p": 49, "k": 595, "c": 43, "l": 23, "f": 14}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : bœuf, pommes de terre, haricots verts", "d": "150 g de bœuf haché 5 % + 250 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive.", "p": 40, "k": 540, "c": 50, "l": 18, "f": 10}], "0": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550, "c": 45, "l": 23, "f": 7}, {"n": "Midi : poulet rôti, pommes de terre", "d": "170 g de blanc de poulet sans peau + 300 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive. Pommes de terre au four, 200 °C, 40 min.", "p": 48, "k": 575, "c": 59, "l": 14, "f": 11}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : dinde, semoule, légumes couscous", "d": "160 g de dinde + 65 g de semoule (cru) + 250 g de légumes à couscous (carotte, courgette, navet) + 8 g d'huile d'olive.", "p": 50, "k": 550, "c": 56, "l": 12, "f": 9}]};
 const OLD_FOOD=[{"n": "Petit-déj : skyr, avoine, banane", "p": 36, "k": 515, "c": 64, "l": 11, "f": 9}]; // anciens repas encore présents dans l'historique
@@ -393,6 +395,7 @@ const BASE=[
 ["Cappuccino","tasse (200 ml)",200,40,2.2,3.5,1.9,0,"latte"],
 ["Thé","tasse",200,1,0,0.2,0,0,""],
 ["Sucre","morceau",5,400,0,100,0,0,""],
+["Eau","verre (250 ml)",250,0,0,0,0,0,"plate petillante gazeuse"],
 ["Lait demi-écrémé","verre (200 ml)",200,46,3.3,4.8,1.6,0,""],
 ["Chocolat chaud","tasse (250 ml)",250,75,3.3,10.5,2.2,0.5,"cacao"],
 ["Jus d'orange","verre (200 ml)",200,44,0.7,9.5,0.1,0.3,""],
@@ -409,10 +412,10 @@ const BASE=[
 /* ===================== DONNÉES ===================== */
 const KEY="recompo-v1";
 const PLAN2={1:"A",2:"padel",3:"crossfit",4:"C",5:"crossfit",6:"rest",0:"ABS"};
-const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",plan:{...PLAN2},kRest:2000,kActive:2250,protein:140},
-  workouts:{},acts:{},food:{},weight:{},waist:{},custom:[]};
+const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140},
+  workouts:{},acts:{},dayPlan:{},water:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}return o}}catch(e){}return structuredClone(DEF)}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}if(!d.settings.extra){if(o.settings.kRest===2000)o.settings.kRest=1900}o.settings.extra={...EXTRA,...(d.settings.extra||{})};return o}}catch(e){}return structuredClone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Erreur d'enregistrement")}}
 
 /* ===================== DATES ===================== */
@@ -429,7 +432,7 @@ function phaseOf(w){
   if(c===8)return{n:"Décharge : moitié moins de séries",short:"Décharge",rir:"garde 3 répétitions en réserve",deload:1};
   return{n:"Progression : les 2 dernières répétitions sont dures",short:"Progression",rir:"garde 1 à 2 répétitions en réserve"};
 }
-const planOf=s=>db.settings.plan[parse(s).getDay()]||"rest";
+const planOf=s=>db.dayPlan[s]||db.settings.plan[parse(s).getDay()]||"rest";
 function actOf(s){const w=db.workouts[s];if(w&&w.s)return w.s;return db.acts[s]||planOf(s)}
 function isDone(s){const w=db.workouts[s];if(w&&w.done)return true;return!!db.acts[s]}
 function statusOf(s){
@@ -507,7 +510,6 @@ function suggest(id,date){
 function rToday(){
   const t=today(),p=planOf(t),a=ACT[p],w=weekOf(t),ph=phaseOf(w),done=isDone(t);
   head("Aujourd'hui",fmt(t,true));
-  const tot=dayTotals(t),tg=targets(t);
   const wt=db.weight[t],sunday=parse(t).getDay()===0;
   const st=streak();
   let html=`<div class="card"><h2>${w>0?"Semaine "+w+" · "+ph.short:ph.short}</h2>
@@ -524,8 +526,9 @@ function rToday(){
     <div><b>${st.streak}</b><span>semaine${st.streak>1?"s":""} complète${st.streak>1?"s":""} d'affilée</span></div>
     <div><b>${st.total}</b><span>séances au total</span></div></div></div>
   <div class="card"><h2>État des lieux du jour</h2>
-    ${macroTable(t)}
-    <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Ajouter un aliment / voir le menu</button></div>
+    <div class="muted small" style="margin-bottom:4px">${targets(t).x?`${db.settings.kRest} kcal + ${targets(t).x} pour l'activité du jour`:"Jour sans sport : moins de calories et de glucides"}</div>${macroTable(t)}
+    <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Ajouter un aliment</button></div>
+  ${nextMeal(t)}
   <div class="card"><h2>Pesée du matin</h2>
     <div class="row"><input id="qw" type="number" inputmode="decimal" step="0.1" placeholder="kg, à jeun, après les toilettes" value="${wt??""}"><button class="btn small" onclick="saveW('qw','weight')">OK</button></div>
     ${sunday?`<label class="f">Tour de taille au nombril (le dimanche)</label><div class="row"><input id="qwa" type="number" inputmode="decimal" step="0.5" placeholder="cm" value="${db.waist[t]??""}"><button class="btn small" onclick="saveW('qwa','waist')">OK</button></div>`:""}
@@ -538,6 +541,7 @@ function rToday(){
   $("#app").innerHTML=html;
 }
 function saveW(id,k){const v=num($("#"+id).value);const t=today();if(isNaN(v))delete db[k][t];else db[k][t]=v;save();toast("Enregistré")}
+function setDayPlan(d,a){if(a===(db.settings.plan[parse(d).getDay()]||"rest"))delete db.dayPlan[d];else db.dayPlan[d]=a;if(db.acts[d]){if(a==="rest"||ACT[a].train)delete db.acts[d];else db.acts[d]=a}save();const y=window.scrollY;render();window.scrollTo(0,y)}
 function markAct(d,v){if(v)db.acts[d]=planOf(d);else delete db.acts[d];save();render()}
 function openSession(d,s){wDate=d;wSess=s;go("workout")}
 function streak(){
@@ -655,16 +659,26 @@ function rCal(){
 function calNav(n){const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);calMonth=iso(d).slice(0,7);rCal()}
 
 /* ===================== NUTRITION ===================== */
-function targets(d){const a=isDone(d)?actOf(d):planOf(d);const act=ACTIVE_KCAL.includes(a);return{p:db.settings.protein,k:act?db.settings.kActive:db.settings.kRest}}
+/* activités comptées : la prévue, plus celles faites (une séance de muscu faite remplace celle prévue) */
+function dayActs(d){const S=new Set(),w=db.workouts[d],p=planOf(d);if(w&&w.done)S.add(w.s);if(db.acts[d])S.add(db.acts[d]);if(p!=="rest"&&!(ACT[p].train&&w&&w.done))S.add(p);return[...S]}
+function targets(d){const S=db.settings,A=dayActs(d),x=Math.min(700,A.reduce((a,k)=>a+(S.extra[k]||0),0)),k=S.kRest+x,p=S.protein;
+  const l=Math.round(k*(x>=250?.26:.33)/9),c=Math.max(50,Math.round((k-4*p-9*l-60)/4)); // 60 kcal = 30 g de fibres
+  return{p,k,l,c,x,A,w:S.water+Math.min(1250,A.reduce((a,q)=>a+(WATERX[q]||0),0))}}
+function waterOf(d){return(db.water[d]||0)+(db.food[d]||[]).reduce((a,x)=>a+(x.w||0),0)}
+function addWater(d,ml){db.water[d]=Math.max(0,(db.water[d]||0)+ml);if(!db.water[d])delete db.water[d];save();const y=window.scrollY;render();window.scrollTo(0,y)}
+function waterBtns(d){return`<div class="row" style="margin-top:8px;gap:6px"><span style="font-size:20px">💧</span>${[[250,"+ 25 cl"],[330,"+ 33 cl"],[500,"+ 50 cl"]].map(([m,t])=>`<button class="btn sec small" style="flex:1" onclick="addWater('${d}',${m})">${t}</button>`).join("")}<button class="btn sec small" onclick="addWater('${d}',-250)" ${db.water[d]?"":"disabled"} aria-label="Retirer 25 cl">− 25</button></div>`}
+function dayType(d){const t=targets(d);return`<label class="f">Activité du jour</label><select style="width:100%" onchange="setDayPlan('${d}',this.value)">${Object.keys(ACT).map(a=>`<option value="${a}" ${planOf(d)===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select>
+  <div class="muted small" style="margin:6px 0">${t.x?`Cible : ${db.settings.kRest} kcal + ${t.x} pour ${t.A.map(a=>h(ACT[a].n)).join(" et ")}.`:`Jour sans sport : cible à ${t.k} kcal, avec moins de glucides.`}</div>`}
 /* Complète glucides (c), lipides (l), fibres (f) des repas notés avant leur ajout */
 let MAC=null;
 function macros(x){if(x.c!=null)return x;if(!MAC){MAC={};[...FOODS.flatMap(g=>g.items),...Object.values(MENU).flat(),MENU_ACTIVE,...OLD_FOOD].forEach(y=>MAC[y.n]=y)}const m=MAC[x.n];return m?{...x,c:m.c,l:m.l,f:m.f}:x}
 function dayTotals(d){const T={p:0,k:0,c:0,l:0,f:0,miss:0};(db.food[d]||[]).forEach(y=>{const x=macros(y);T.p+=x.p;T.k+=x.k;if(x.c==null)T.miss++;T.c+=x.c||0;T.l+=x.l||0;T.f+=x.f||0});return T}
-function macroTable(d){const T=dayTotals(d),g=targets(d),L=Math.round(g.k*.28/9),C=Math.max(0,Math.round((g.k-4*g.p-9*L)/4));
+function macroTable(d){const T=dayTotals(d),g=targets(d),L=g.l,C=g.c,W=waterOf(d),li=v=>(v/1000).toFixed(2).replace(/\.?0+$/,"").replace(".",",");
   const row=(n,v,t,u,min)=>{const r=Math.round(t-v),pc=Math.round(v/t*100),over=!min&&v>t*1.05;
     return`<tr><th>${n}</th><td>${Math.round(v)}</td><td>${min?"≥ ":""}${t}</td><td class="${over?"ov":r<=0?"okk":""}">${r>0?r+u:min||r===0||!over?"✓":"+"+(-r)+u}</td><td class="muted">${pc} %</td></tr>`};
-  return`<table class="mac"><thead><tr><th></th><th>Mangé</th><th>Cible</th><th>Reste</th><th></th></tr></thead><tbody>${row("Calories",T.k,g.k,"")}${row("Protéines (g)",T.p,g.p," g",1)}${row("Glucides (g)",T.c,C," g")}${row("Lipides (g)",T.l,L," g")}${row("Fibres (g)",T.f,30," g",1)}</tbody></table>${T.miss?`<div class="tip warn">${T.miss} aliment${T.miss>1?"s":""} sans glucides ni lipides renseignés : ces lignes sont sous-estimées.</div>`:""}`}
+  return`<table class="mac"><thead><tr><th></th><th>Mangé</th><th>Cible</th><th>Reste</th><th></th></tr></thead><tbody>${row("Calories",T.k,g.k,"")}${row("Protéines (g)",T.p,g.p," g",1)}${row("Glucides (g)",T.c,C," g")}${row("Lipides (g)",T.l,L," g")}${row("Fibres (g)",T.f,30," g",1)}<tr><th>Eau (L)</th><td>${li(W)}</td><td>≥ ${li(g.w)}</td><td class="${W>=g.w?"okk":""}">${W>=g.w?"✓":li(g.w-W)+" L"}</td><td class="muted">${Math.round(W/g.w*100)} %</td></tr></tbody></table>${waterBtns(d)}${T.miss?`<div class="tip warn">${T.miss} aliment${T.miss>1?"s":""} sans glucides ni lipides renseignés : ces lignes sont sous-estimées.</div>`:""}`}
 /* ===================== RECHERCHE D'ALIMENT ===================== */
+const DRINKS=new Set(["Eau","Lait demi-écrémé","Café noir","Café au lait","Cappuccino","Thé","Chocolat chaud","Jus d'orange","Coca-Cola","Coca-Cola Zero"]);
 const KEYK="recompo-apikey";
 const getKey=()=>{try{return localStorage.getItem(KEYK)||""}catch(e){return""}};
 const STOP=new Set(["de","du","des","d","la","le","les","l","a","au","aux","et","en","avec"]);
@@ -703,7 +717,7 @@ function selCard(){const b=BASE[sel.i];
     <label class="f">Ou le poids en grammes</label><input type="number" inputmode="numeric" min="1" value="${sel.g}" style="width:100%" oninput="const v=num(this.value);if(v>0){sel.g=v;$('#sm').innerHTML=macLine(selMac())}">
     <div class="small" id="sm" style="margin:10px 0">${macLine(selMac())}</div>
     <div class="row"><button class="btn sec" style="flex:1" onclick="sel=null;drawSearch()">Retour</button><button class="btn" style="flex:2" onclick="addSel()">Ajouter</button></div>`}
-function addSel(){const b=BASE[sel.i],n=sel.g/b[2],pre=n===1?"":[.5,1.5,2,3].includes(n)?String(n).replace(".",",")+" × ":"";const x={n:pre+b[0]+(pre||n===1?"":" ("+sel.g+" g)"),...selMac()};sel=null;sq="";addFood(x)}
+function addSel(){const b=BASE[sel.i],n=sel.g/b[2],pre=n===1?"":[.5,1.5,2,3].includes(n)?String(n).replace(".",",")+" × ":"";const x={n:pre+b[0]+(pre||n===1?"":" ("+sel.g+" g)"),...selMac()};if(DRINKS.has(b[0]))x.w=Math.round(sel.g);sel=null;sq="";addFood(x)}
 async function askAI(){
   const text=sq.trim(),key=getKey();if(!key||!text||aiBusy)return;aiBusy=true;drawSearch();let err="";
   try{
@@ -737,20 +751,108 @@ function eatenCard(){
     return`<div style="margin-top:12px"><div class="row"><b style="flex:1">${e} ${n}</b><b class="small">${S("k")} kcal</b></div><div class="muted small">P ${S("p")} · G ${S("c")} · L ${S("l")}</div>${G.map(x=>`<div class="food"><div style="flex:1"><div>${h(x.n)}</div><div class="muted small">${x.k} kcal · P ${x.p} · G ${x.c??"?"} · L ${x.l??"?"}</div><select aria-label="Repas" style="margin-top:6px;padding:4px 8px;font-size:16px" onchange="setMeal(${x.i},this.value)">${k?"":`<option value="" selected>Choisir le repas</option>`}${Object.entries(MEALS).map(([z,[a,b]])=>`<option value="${z}" ${z===k?"selected":""}>${a} ${b}</option>`).join("")}</select></div><button aria-label="Supprimer" onclick="delFood(${x.i})">✕</button></div>`).join("")}</div>`};
   return`<div class="card"><h2>Mangé ${fDate===today()?"aujourd'hui":"ce jour-là"}</h2>${L.length?Object.entries(MEALS).map(([k,[e,n]])=>grp(k,e,n)).join("")+grp("","❔","Repas non précisé"):`<div class="muted small">Rien pour l'instant.</div>`}</div>`}
 
-function menuOf(d){const m=MENU[parse(d).getDay()];return targets(d).k===db.settings.kActive?[...m,MENU_ACTIVE]:m}
-function addMenu(i){const x=menuOf(fDate)[i];addFood({n:x.n,p:x.p,k:x.k,c:x.c,l:x.l,f:x.f})}
-function menuCard(){const m=menuOf(fDate),L=db.food[fDate]||[];
-  return`<div class="card list"><h2>Menu du jour</h2><div class="muted small" style="margin-bottom:6px">Total : ${m.reduce((a,x)=>a+x.p,0)} g de protéines · ${m.reduce((a,x)=>a+x.k,0)} kcal. Touche un repas quand tu l'as mangé.</div>${m.map((x,i)=>`<button class="item" onclick="addMenu(${i})"><span>${L.some(y=>y.n===x.n)?"✅ ":""}${h(x.n)}<br><small>${h(x.d)}</small></span><small style="white-space:nowrap">${x.p} g · ${x.k} kcal</small></button>`).join("")}</div>`}
+/* ===================== CONSEILS =====================
+ INGR : pour 100 g cru [kcal, protéines, glucides, lipides, fibres], libellé, [poids d'une unité, singulier, pluriel] */
+const INGR={
+ poulet:[110,23,0,2,0,"de blanc de poulet"],dinde:[107,24,0,1.2,0,"d'escalope de dinde"],boeuf:[125,21,0,4.6,0,"de bœuf haché 5 %"],porc:[115,22,0,3,0,"de filet mignon de porc"],jambon:[110,20,1,3,0,"de jambon blanc"],
+ oeuf:[140,12.5,.7,9.7,0,"",[55,"œuf","œufs"]],riz:[350,7.5,77,.9,1.5,"de riz (poids cru)"],pates:[355,12.5,71,1.8,3.5,"de pâtes (poids cru)"],semoule:[355,12,71,1.5,4,"de semoule (poids cru)"],pdt:[80,2,17,.1,2,"de pommes de terre"],patate:[86,1.6,19,.1,3,"de patate douce"],
+ lentilles:[340,24,50,1.5,15,"de lentilles sèches"],hr:[110,7.5,15,.6,7,"de haricots rouges égouttés"],wrap:[308,8.5,50,7,5,"",[60,"wrap","wraps"]],pain:[245,9,41,3,7,"de pain complet"],
+ brocoli:[30,1.5,4,.3,2.5,"de brocoli"],hv:[30,1.5,4,.3,2.5,"de haricots verts"],chou:[30,1.5,4,.3,2.5,"de chou-fleur"],legc:[30,1.5,4,.3,2.5,"de légumes à couscous (carotte, courgette, navet)"],crud:[30,1.5,4,.3,2.5,"de crudités"],courg:[30,1.5,4,.3,2.5,"de courgettes"],tomate:[35,1.5,5,.3,1.5,"de tomates concassées"],
+ huile:[900,0,0,100,0,"d'huile d'olive"],feta:[265,16,1,21.5,0,"de feta"],skyr:[63,10.5,4,.2,0,"de skyr nature"],fb:[46,8,3.5,.1,0,"de fromage blanc 0 %"],whey:[400,80,7,6,0,"de whey"],lait:[46,3.3,4.8,1.6,0,"ml de lait demi-écrémé"],
+ banane:[89,1.1,20,.3,2.6,"",[120,"banane","bananes"]],pomme:[54,.3,12,.2,2.4,"",[150,"pomme","pommes"]],clem:[47,.8,10,.2,1.7,"",[70,"clémentine","clémentines"]],myrt:[57,.7,11,.3,2.4,"de myrtilles"],miel:[320,.3,80,0,0,"de miel"],noix:[680,15,7,65,6.7,"de noix"],amande:[620,22,8,52,12,"d'amandes"]};
+/* COMBO : [titre, féculent (retiré du titre s'il tombe à 0), {ingrédient:[min,max,pas]}, préparation] */
+const COMBO={
+ poulet:["Poulet, brocoli",["riz","riz"],{poulet:[100,200,25],riz:[0,120,10],brocoli:[200,200,1],huile:[0,15,5]},"Coupe le poulet en dés et cuis-le 8 à 10 min à la poêle avec l'huile. Riz à l'eau selon le paquet, brocoli 6 min à la vapeur."],
+ chili:["Chili de bœuf",["riz","riz"],{boeuf:[100,200,25],hr:[50,150,50],tomate:[200,200,1],riz:[0,100,10],huile:[0,10,5]},"Fais revenir le bœuf dans l'huile 5 min, ajoute tomates, haricots rouges et 1 c. à café de cumin, mijote 20 min à feu doux."],
+ wrap:["Dinde grillée, crudités",["wrap","wraps"],{dinde:[100,200,25],wrap:[0,180,60],crud:[150,150,1],fb:[50,50,1],feta:[0,45,15]},"Grille la dinde 3 à 4 min par face. Sauce : fromage blanc, sel, poivre et citron. Garnis avec les crudités et la feta."],
+ lent:["Salade de lentilles, œufs, jambon",null,{lentilles:[30,90,10],oeuf:[55,165,55],jambon:[40,160,40],crud:[150,150,1],huile:[0,15,5]},"Cuis les lentilles 20 min à l'eau, les œufs 9 min dans l'eau bouillante. Mélange avec le jambon, les crudités, l'huile et du vinaigre."],
+ roti:["Poulet rôti, haricots verts",["pdt","pommes de terre"],{poulet:[100,200,25],pdt:[0,450,50],hv:[200,200,1],huile:[0,15,5]},"Pommes de terre en quartiers avec l'huile : 40 min au four à 200 °C, chaleur tournante. Ajoute le poulet pour les 20 à 25 dernières minutes."],
+ boeuf:["Bœuf, haricots verts",["pdt","pommes de terre"],{boeuf:[100,200,25],pdt:[0,450,50],hv:[200,200,1],huile:[0,15,5]},"Pommes de terre 20 min à l'eau, haricots verts 8 min à la vapeur. Bœuf bien cuit à la poêle, 8 min."],
+ bolo:["Bolognaise aux courgettes",["pates","pâtes"],{boeuf:[100,200,25],pates:[0,130,10],tomate:[200,200,1],courg:[150,150,1],huile:[0,15,5]},"Fais revenir bœuf et courgettes en dés dans l'huile 8 min, ajoute les tomates, mijote 15 min. Pâtes à l'eau selon le paquet."],
+ porc:["Filet mignon, chou-fleur",["patate","patate douce"],{porc:[100,200,25],patate:[0,400,50],chou:[200,200,1],huile:[0,15,5]},"Porc et patate douce en cubes avec l'huile : 30 min au four à 180 °C, chaleur tournante. Chou-fleur 10 min à la vapeur."],
+ cous:["Dinde, légumes couscous",["semoule","semoule"],{dinde:[100,200,25],semoule:[0,120,10],legc:[250,250,1],huile:[0,15,5]},"Mijote les légumes 25 min dans un peu de bouillon. Semoule : même volume d'eau bouillante, 5 min à couvert. Dinde 3 à 4 min par face."],
+ omel:["Omelette au jambon, salade",["pain","pain"],{oeuf:[110,220,55],jambon:[40,160,40],pain:[0,120,30],crud:[200,200,1],huile:[0,10,5]},"Bats les œufs, cuis 4 min à feu moyen dans l'huile avec le jambon en dés. Crudités à côté."],
+ b_skyr:["Skyr, banane, noix",["pain","pain complet"],{skyr:[150,300,50],pain:[0,90,30],banane:[0,120,120],miel:[0,10,10],noix:[0,20,10]},"Skyr, banane et noix dans un bol. Pain à côté, avec le miel."],
+ b_oeuf:["Œufs brouillés, fruit",["pain","pain complet"],{oeuf:[110,165,55],pain:[0,120,30],fb:[0,200,50],pomme:[150,150,1]},"Œufs brouillés 3 min à la poêle antiadhésive. Fromage blanc et pomme à côté."],
+ b_fb:["Fromage blanc, clémentines, amandes",["pain","pain complet"],{fb:[200,350,50],clem:[70,140,70],pain:[0,120,30],amande:[0,20,10]},"Tout dans un bol, pain à côté."],
+ c_whey:["Whey, lait, pomme",null,{whey:[15,30,15],lait:[0,250,250],pomme:[0,150,150]},"Mélange la whey au lait (ou à 250 ml d'eau). Pomme à côté."],
+ c_skyr:["Skyr et banane",null,{skyr:[150,300,50],banane:[0,120,120],noix:[0,20,10]},"Mélange dans un bol."],
+ c_myrt:["Fromage blanc, myrtilles, amandes",null,{fb:[150,300,50],myrt:[60,120,60],amande:[0,20,10],miel:[0,10,10]},"Mélange dans un bol."],
+ c_tart:["Tartine au jambon",null,{pain:[30,90,30],jambon:[40,120,40],crud:[50,50,1]},"Pain grillé, jambon et quelques crudités."]};
+const SLOT_OPT={pdj:["b_skyr","b_oeuf","b_fb"],col:["c_whey","c_skyr","c_myrt","c_tart"],mid:["poulet","chili","wrap","lent","roti","bolo","cous"],soir:["boeuf","cous","bolo","porc","omel","roti","poulet"]};
+/* première idée selon le jour : le même midi deux jours de suite permet de cuisiner une seule fois */
+const FIRST={mid:{1:"poulet",2:"poulet",3:"chili",4:"chili",5:"wrap",6:"lent",0:"roti"},soir:{1:"omel",2:"boeuf",3:"cous",4:"bolo",5:"porc",6:"boeuf",0:"cous"},pdj:{1:"b_skyr",2:"b_skyr",3:"b_skyr",4:"b_skyr",5:"b_skyr",6:"b_oeuf",0:"b_oeuf"},col:{1:"c_whey",2:"c_whey",3:"c_skyr",4:"c_whey",5:"c_skyr",6:"c_myrt",0:"c_myrt"}};
+const SHARE={pdj:.24,mid:.3,col:.15,soir:.31},FLOOR={pdj:250,mid:400,col:120,soir:400},CAP={pdj:650,mid:850,col:400,soir:850};
+let alt={},planCache={};
+function fit(id,B){ // quantités qui collent le mieux au budget du repas
+  const[ti,st,G,prep]=COMBO[id],ks=Object.keys(G);let best=null;const q={};
+  const run=(i,k,p,c,l,f)=>{if(i===ks.length){
+      const dk=(k-B.k)/B.k,dp=(p-B.p)/Math.max(B.p,15),dc=(c-B.c)/Math.max(B.c,25),dl=(l-B.l)/Math.max(B.l,8);
+      const e=dk*dk*(dk>0?14:7)+dp*dp*(dp<0?4:.5)+dc*dc*1.2+dl*dl*(dl>0?1.2:.6);
+      if(!best||e<best.e)best={e,q:{...q},k,p,c,l,f};return}
+    const n=ks[i],I=INGR[n],[a,b,s]=G[n];for(let g=a;g<=b;g+=s){q[n]=g;const z=g/100;run(i+1,k+I[0]*z,p+I[1]*z,c+I[2]*z,l+I[3]*z,f+I[4]*z)}};
+  run(0,0,0,0,0,0);
+  const txt=ks.filter(n=>best.q[n]>0).map(n=>{const I=INGR[n],g=best.q[n];if(I[6]){const u=Math.round(g/I[6][0]);return u+" "+I[6][u>1?2:1]}return n==="lait"?g+" "+I[5]:g+" g "+I[5]}).join(" + ");
+  const used=n=>best.q[n]>0;let t=ti;
+  if(id==="c_whey")t=["Whey",used("lait")&&"lait",used("pomme")&&"pomme"].filter(Boolean).join(", ");
+  if(id==="c_skyr")t=["Skyr",used("banane")&&"banane",used("noix")&&"noix"].filter(Boolean).join(", ");
+  if(id==="b_skyr")t=["Skyr",used("banane")&&"banane",used("noix")&&"noix"].filter(Boolean).join(", ");
+  if(id==="b_fb"||id==="c_myrt")t=used("amande")?ti:ti.replace(", amandes","");
+  if(st)t+=used(st[0])?", "+st[1]:id==="b_skyr"||id==="b_oeuf"||id==="b_fb"?"":" (sans féculent)";
+  const R=Math.round;return{id,n:t,d:txt,prep,e:best.e,k:R(best.k),p:R(best.p),c:R(best.c),l:R(best.l),f:R(best.f),w:best.q.lait||0}}
+function slotsLeft(d){
+  const O=["pdj","mid","col","soir"],L=db.food[d]||[],has=k=>L.some(x=>mealOf(x)===k&&!(x.k<30));
+  if(d<today())return{left:[],missed:[]};
+  let from=0;if(d===today()){const o=mealSel;mealSel=null;const D=fDate;fDate=d;from=O.indexOf(mealNow());mealSel=o;fDate=D}
+  // un repas plus tardif déjà noté : les précédents sont passés
+  const lastDone=Math.max(-1,...O.map((k,i)=>has(k)?i:-1));from=Math.max(from,lastDone);
+  return{left:O.filter((k,i)=>i>=from&&!has(k)),missed:O.filter((k,i)=>i<from&&!has(k)&&k!=="col")}}
+function advice(d){
+  const T=dayTotals(d),g=targets(d),{left,missed}=slotsLeft(d),R={k:g.k-T.k,p:g.p-T.p,c:g.c-T.c,l:g.l-T.l},out=[],D=parse(d).getDay();
+  const eaten=(db.food[d]||[]).map(x=>norm(x.n)).join(" ");let used=eaten;const r={...R};
+  left.forEach((m,i)=>{
+    const s=SHARE[m]/left.slice(i).reduce((a,x)=>a+SHARE[x],0);
+    const k=Math.min(CAP[m],Math.max(FLOOR[m],r.k*s)),z=k/Math.max(1,r.k*s);
+    const cl=(v,a)=>Math.max(a,v*s*(r.k>0?Math.min(1.3,z):1));
+    const B={k,p:Math.max(m==="col"?12:25,Math.min(60,r.p*s)),c:cl(r.c,m==="col"?5:10),l:cl(r.l,m==="col"?2:5)};
+    const first=FIRST[m][D],opts=[first,...SLOT_OPT[m].filter(x=>x!==first)].map(id=>fit(id,B));
+    const main=x=>norm(COMBO[x.id][0]).split(" ")[0];
+    const good=opts.map((x,j)=>({x,v:x.e+(j?0.25:0)+(m!=="col"&&used.includes(main(x))?.3:0)})).sort((a,b)=>a.v-b.v).map(o=>o.x);
+    const n=(alt[d+m]||0)%good.length,x=good[n];out.push({m,x,B});used+=" "+norm(x.n);
+    ["k","p","c","l"].forEach(q=>r[q]-=x[q])});
+  if(!left.length&&d===today()&&R.p>15&&R.k>80){const B={k:Math.min(250,R.k),p:Math.min(30,R.p),c:Math.max(5,Math.min(30,R.c)),l:Math.max(2,Math.min(8,R.l))};out.push({m:"soir",extra:1,x:fit((alt[d+"x"]||0)%2?"c_skyr":"c_whey",B),B})}
+  return planCache={d,T,g,R,out,missed,end:r}}
+function nextIdea(m){alt[fDate+m]=(alt[fDate+m]||0)+1;const y=window.scrollY;render();window.scrollTo(0,y)}
+function addPlan(i){const o=planCache.out[i],x=o.x;fDate=planCache.d;const y=window.scrollY;const e={n:x.n,p:x.p,k:x.k,c:x.c,l:x.l,f:x.f,m:o.m};if(x.w)e.w=x.w;(db.food[fDate]=db.food[fDate]||[]).push(e);save();toast(x.n+" → "+MEALS[o.m][1]);render();window.scrollTo(0,y)}
+function diag(A){ // résumé en une à trois phrases
+  const{T,g,R,out,missed,d}=A,a=[];
+  if(missed.length)a.push(`${missed.map(m=>MEALS[m][1]).join(" et ")} non noté${missed.length>1?"s":""} : si tu as mangé, ajoute-le pour que les conseils soient justes.`);
+  if(!T.k)a.push(g.x?"Rien de noté : voici une journée complète, avec plus de glucides pour l'effort.":"Rien de noté : voici une journée complète, plus légère en glucides.");
+  else if(R.k<-50)a.push(`Cible dépassée de ${Math.round(-R.k)} kcal. Rien à rattraper : ${out.length?"garde un repas léger avec protéines et légumes, et":"mange normalement demain et"} ne saute pas de repas.`);
+  else if(R.k<=80&&!out.length)a.push("Objectif calorique atteint pour aujourd'hui.");
+  else{a.push(`Il te reste ${Math.round(R.k)} kcal${R.p>0?` et ${Math.round(R.p)} g de protéines`:", et ta cible de protéines est atteinte"}.`);
+    const lp=T.l/g.l,cp=T.c/g.c,kp=T.k/g.k;
+    if(lp>kp+.15)a.push("Beaucoup de lipides jusqu'ici : viandes maigres et peu d'huile ou de fromage pour la suite.");
+    else if(cp>kp+.15)a.push("Beaucoup de glucides jusqu'ici : réduis les féculents, garde légumes et protéines.");
+    else if(R.p>0&&T.p/g.p<kp-.12)a.push("Tu es en retard sur les protéines : commence chaque repas par elles.")}
+  if(d===today()){const H=new Date().getHours()+new Date().getMinutes()/60,exp=g.w*Math.min(1,Math.max(0,(H-8)/13)),W=waterOf(d);if(exp-W>500)a.push(`💧 Hydratation en retard d'environ ${((exp-W)/1000).toFixed(1).replace(".",",")} L : bois par petites quantités, un verre toutes les 30 minutes, pas tout d'un coup.`)}
+  if(out.some(o=>o.m==="col")&&!isDone(d)&&g.A.some(q=>["padel","crossfit","hockey","hiit","A","B","C"].includes(q)))a.push("⚡ Si l'effort est à plus de 2 h du dernier repas, prends la collation 1 h à 1 h 30 avant.");
+  return a.map(x=>`<div class="small" style="margin-bottom:6px">${x}</div>`).join("")}
+function adviceCard(d){if(d<today())return"";const A=advice(d);
+  return`<div class="card list"><h2>Que manger ${d===today()?"maintenant":"ce jour-là"}</h2>${diag(A)}${A.out.map((o,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0">
+    <div class="row"><span class="muted small" style="flex:1">${o.extra?"🌙 En-cas du soir":MEALS[o.m].join(" ")}</span><span class="small"><b>${o.x.k} kcal</b></span></div><b>${h(o.x.n)}</b>
+    <div class="small" style="margin-top:4px">${h(o.x.d)}</div><div class="muted small">P ${o.x.p} · G ${o.x.c} · L ${o.x.l} · fibres ${o.x.f}</div>
+    <details><summary class="small" style="color:var(--blue);margin-top:4px">Préparation</summary><div class="small" style="margin-top:4px">${h(o.x.prep)}</div></details>
+    <div class="row" style="margin-top:8px"><button class="btn sec small" style="flex:1" onclick="nextIdea('${o.extra?"x":o.m}')">Autre idée</button><button class="btn small" style="flex:1" onclick="addPlan(${i})">Je l'ai mangé</button></div></div>`).join("")}</div>`}
+function nextMeal(d){const A=advice(d),o=A.out[0];return`<div class="card"><h2>Que manger maintenant</h2>${diag(A)}${o?`<div class="small muted" style="margin-top:8px">${o.extra?"🌙 En-cas du soir":MEALS[o.m].join(" ")}</div><b>${h(o.x.n)}</b><div class="small">${h(o.x.d)}</div><div class="muted small">${o.x.k} kcal · P ${o.x.p} · G ${o.x.c} · L ${o.x.l}</div>`:""}<button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Voir tous les conseils</button></div>`}
 function rFood(){
   head("Nutrition",fmt(fDate,true));
-  const L=db.food[fDate]||[],tot=dayTotals(fDate),tg=targets(fDate);
-  const groups=[...FOODS,{g:"Mes aliments",items:db.custom}].filter(g=>g.items.length);
+  const groups=[{g:"Mes aliments",items:db.custom}].filter(g=>g.items.length);
   $("#app").innerHTML=`<div class="card"><div class="row"><button class="btn sec small" onclick="fNav(-1)">‹</button><b style="flex:1;text-align:center">${fmt(fDate)}</b><button class="btn sec small" onclick="fNav(1)">›</button></div>
-    <div class="muted small" style="margin:12px 0 4px">${tg.k===db.settings.kActive?"Jour actif":"Jour de repos"}</div>${macroTable(fDate)}
-    ${tot.p<tg.p&&fDate===today()&&new Date().getHours()>=17?`<div class="tip warn">Il te manque ${Math.round(tg.p-tot.p)} g de protéines : un skyr ou une whey ce soir.</div>`:""}</div>
+    ${dayType(fDate)}${macroTable(fDate)}</div>
     ${searchCard()}
+    ${adviceCard(fDate)}
     ${eatenCard()}
-    ${menuCard()}
     ${groups.map(g=>`<div class="card list"><h2>${h(g.g)}</h2>${g.items.map((x,i)=>`<button class="item" onclick='addFood(${JSON.stringify({n:x.n,p:x.p,k:x.k,c:x.c,l:x.l,f:x.f}).replace(/'/g,"&#39;")})'><span>${h(x.n)}${x.d?`<br><small>${h(x.d)}</small>`:""}</span><small>${x.p} g · ${x.k} kcal</small></button>`).join("")}</div>`).join("")}
     <div class="card"><h2>Noter un aliment à la main</h2>${mealChips()}
       <label class="f">Nom</label><input id="cn" style="width:100%" placeholder="ex. sandwich jambon-fromage">
@@ -783,8 +885,8 @@ function rBody(){
   const wa=Object.keys(db.waist).sort().slice(-12).map(d=>[d,db.waist[d]]);
   let adv="";
   if(a&&aPrev){const diff=a-aPrev;
-    adv=diff<-.5?`<div class="tip warn">Tu perds plus de 0,5 kg par semaine : ajoute 200 kcal par jour (par exemple la portion « jour actif ») pour protéger ton muscle.</div>`:
-      diff>.3?`<div class="tip warn">Ton poids moyen monte. Si ton tour de taille monte aussi, retire 150 à 200 kcal par jour.</div>`:
+    adv=diff<-.5?`<div class="tip warn">Tu perds plus de 0,5 kg par semaine : ajoute 200 kcal à « Calories jour sans sport » dans ⚙️ pour protéger ton muscle.</div>`:
+      diff>.3?`<div class="tip warn">Ton poids moyen monte. Si ton tour de taille monte aussi, retire 150 kcal à « Calories jour sans sport » dans ⚙️.</div>`:
       `<div class="tip ok">Évolution de ${diff>0?"+":""}${diff.toFixed(1)} kg en une semaine : tu es dans la bonne zone, continue.</div>`}
   $("#app").innerHTML=`<div class="card"><h2>Poids moyen sur 7 jours</h2><div class="big">${a?a.toFixed(1)+" kg":"–"}</div>${aPrev?`<div class="muted small">la semaine dernière : ${aPrev.toFixed(1)} kg</div>`:""}${adv}</div>
     <div class="card"><h2>Poids moyen par semaine</h2>${chart(wk)}</div>
@@ -806,15 +908,16 @@ function rSettings(){
       <div class="muted small" style="margin-top:6px">Cycle de 12 semaines : semaines 1–2 apprentissage, semaine 8 décharge, puis ça recommence.</div></div>
     <div class="card"><h2>Cibles nutrition</h2>
       <label class="f">Protéines par jour (g)</label><input type="number" value="${S.protein}" style="width:100%" onchange="db.settings.protein=+this.value;save()">
-      <label class="f">Calories jour de repos</label><input type="number" value="${S.kRest}" style="width:100%" onchange="db.settings.kRest=+this.value;save()">
-      <label class="f">Calories jour actif</label><input type="number" value="${S.kActive}" style="width:100%" onchange="db.settings.kActive=+this.value;save()"></div>
+      <label class="f">Calories jour sans sport</label><input type="number" value="${S.kRest}" style="width:100%" onchange="if(+this.value>=1600){db.settings.kRest=+this.value;save()}else{toast('Minimum 1600 kcal');this.value=db.settings.kRest}">
+      <label class="f">Eau, jour sans sport (ml)</label><input type="number" value="${S.water}" style="width:100%" onchange="if(+this.value>0){db.settings.water=+this.value;save()}">
+      <details style="margin-top:10px"><summary class="small" style="color:var(--blue)">Calories ajoutées selon l'activité</summary>${Object.keys(EXTRA).map(a=>`<div class="plan-row"><span style="flex:1;width:auto">${ACT[a].e} ${h(ACT[a].n)}</span><input type="number" value="${S.extra[a]}" style="width:90px" onchange="db.settings.extra['${a}']=Math.max(0,+this.value||0);save()"></div>`).join("")}</details></div>
     <div class="card"><h2>Estimation par IA (facultatif)</h2><div class="muted small">Pour les aliments absents de la base. Colle ta clé Claude (sk-ant-…), par exemple celle de Budget Famille. Elle reste dans ce téléphone et n'est pas incluse dans l'export. Le texte de l'aliment est envoyé à Anthropic pour l'estimation, facturée sur ton compte API.</div>
       <input id="apik" type="password" autocomplete="off" placeholder="${getKey()?"✓ clé enregistrée":"sk-ant-…"}" style="width:100%;margin-top:8px">
       <div class="row" style="margin-top:8px"><button class="btn small" onclick="saveKey()">Enregistrer la clé</button>${getKey()?`<button class="btn sec small" onclick="delKey()">Supprimer</button>`:""}</div></div>
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 8</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 9</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}

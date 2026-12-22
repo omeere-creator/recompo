@@ -52,3 +52,7 @@ Réglages → **Exporter mes données** crée un fichier `recompo-AAAA-MM-JJ.jso
 ## Mettre à jour l'app
 
 Dans le dépôt, **Add file → Upload files**, dépose le nouvel `index.html`, puis **Commit changes**. Si la nouvelle version n'apparaît pas, ferme complètement l'app (balaye-la vers le haut) et rouvre-la. Pour forcer la mise à jour, change `recompo-v1` en `recompo-v2` dans `sw.js`.
+
+## Cibles et conseils
+
+Cible du jour = calories d'un jour sans sport + supplément de l'activité (Réglages → Cibles nutrition). L'activité du jour se change en haut de Nutrition. « Que manger maintenant » répartit ce qu'il reste entre les repas non notés et calcule les quantités.
