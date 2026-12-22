@@ -681,7 +681,8 @@ function parseDay(t){t=norm(t);let m=t.match(/^(\d{4}) (\d{1,2}) (\d{1,2})/);if(
   m=t.match(/(\d{1,2})(?: ?er)? ([a-z]+) (\d{4})/);if(m){const i=MOIS.findIndex(x=>m[2].startsWith(x)||x.startsWith(m[2])&&m[2].length>2);if(i>=0)return iso(new Date(+m[3],i,+m[1]))}
   return null}
 function parseNum(t,int){const m=String(t).replace(/[\u00a0\u202f\u2009]/g," ").match(/\d[\d .,]*/);if(!m)return NaN;let v=m[0].trim().replace(/ /g,"").replace(/[.,]+$/,"");
-  if(int)return parseInt(v.replace(/[.,]\d{1,2}$/,"").replace(/[.,]/g,""),10);
+  if(int){ // pas : « 8.432 » = milliers, « 5224.123 » ou « 5224.4837 » = décimales
+    if(!/^\d{1,3}([.,]\d{3})+$/.test(v))v=v.replace(/[.,]\d+$/,"");return parseInt(v.replace(/[.,]/g,""),10)}
   const i=Math.max(v.lastIndexOf(","),v.lastIndexOf("."));if(i>=0)v=v.slice(0,i).replace(/[.,]/g,"")+"."+v.slice(i+1);return parseFloat(v)}
 /* lit « cle=valeur » ; plusieurs lignes sous une clé sont additionnées (sauf poids et graisse) */
 function parseHealth(txt){
@@ -728,16 +729,16 @@ function healthCard(){
 function guideHTML(){return`<ol class="cues small">
   <li>Ouvre l'app <b>Raccourcis</b>, touche <b>+</b> en haut à droite. Touche le nom en haut, puis <b>Renommer</b> : <b>Recompo Santé</b>, avec l'accent et la majuscule.</li>
   <li><b>Poids.</b> Cherche l'action <b>Rechercher des échantillons de santé</b> et ajoute-la. Type : <b>Poids</b>. Supprime le filtre de date s'il y en a un. Trier par : <b>Date de début</b>. Ordre : <b>le plus récent d'abord</b>. Active <b>Limite</b> : <b>1</b>. Unité : <b>kg</b>.</li>
-  <li><b>Masse grasse.</b> Ajoute la même action. Type : <b>Pourcentage de masse graisseuse</b> (ou « Masse grasse »). Mêmes réglages : tri par date de début, plus récent d'abord, limite 1.</li>
-  <li><b>Calories actives.</b> Même action. Type : <b>Énergie active</b>. Filtre : <b>Date de début</b> <b>est aujourd'hui</b>. Regrouper par : <b>Jour</b>. Unité : <b>kcal</b>. Pas de limite.</li>
-  <li><b>Exercice.</b> Même action. Type : <b>Minutes d'exercice</b>. Mêmes réglages que les calories actives.</li>
-  <li><b>Pas.</b> Même action. Type : <b>Nombre de pas</b> (ou « Pas »). Mêmes réglages que les calories actives.</li>
+  <li><b>Calories actives.</b> Même action. Type : <b>Énergie active</b> (<i>Active Calories</i>). Filtre : <b>Date de début</b> <b>est aujourd'hui</b>. Regrouper par : <b>Jour</b>. Unité : <b>kcal</b>. Pas de limite.</li>
+  <li><b>Exercice.</b> Même action. Type : <b>Minutes d'exercice</b> (<i>Exercise Minutes</i>). Mêmes réglages que les calories actives.</li>
+  <li><b>Pas.</b> Même action. Type : <b>Nombre de pas</b> (<i>Steps</i>). Mêmes réglages que les calories actives.</li>
+  <li><b>Important :</b> si un bloc commence par « Filtrer » au lieu de « Rechercher », touche sa bulle bleue « Échantillons de Santé » et efface la variable. Sinon il cherche dans le bloc précédent et reste vide.</li>
   <li>Ajoute l'action <b>Texte</b> et colle ce modèle dedans : <button class="btn sec small" onclick="navigator.clipboard.writeText(TPL).then(()=>toast('Modèle copié'))">Copier le modèle</button><pre style="margin:6px 0">${TPL}</pre></li>
-  <li>Place le curseur juste après chaque signe =, touche <b>Sélectionner une variable</b> au-dessus du clavier, puis touche le résultat <b>Échantillons de santé</b> sous la bonne action : poids → action 1, date → action 1, graisse → 2, actives → 3, exercice → 4, pas → 5.</li>
-  <li>Touche chaque bulle insérée et choisis <b>Valeur</b>. Pour la bulle après <b>date=</b>, choisis <b>Date de début</b>. Après <b>jour=</b>, insère la variable <b>Date actuelle</b>.</li>
+  <li>Place le curseur juste après chaque signe =, touche <b>Sélectionner une variable</b> au-dessus du clavier, puis touche le résultat <b>Échantillons de santé</b> sous la bonne action : poids → action 1, date → action 1, actives → 2, exercice → 3, pas → 4.</li>
+  <li>Touche la bulle après <b>date=</b> et choisis <b>Date de début</b>. Ne change pas les autres bulles. Après <b>jour=</b>, insère la variable <b>Date actuelle</b>.</li>
   <li>Ajoute l'action <b>Copier dans le presse-papiers</b> : elle doit indiquer « Copier Texte ». Touche <b>OK</b>.</li>
   <li>Lance-le une première fois et touche <b>Autoriser</b> à chaque demande d'accès à Santé.</li></ol>`}
-const TPL="poids=\ndate=\ngraisse=\nactives=\nexercice=\npas=\njour=";
+const TPL="poids=\ndate=\nactives=\nexercice=\npas=\njour=";
 function targets(d){const S=db.settings,A=dayActs(d),E=extraOf(d,A),x=E.x,k=S.kRest+x,p=S.protein;
   const l=Math.round(k*(x>=250?.26:.33)/9),c=Math.max(50,Math.round((k-4*p-9*l-60)/4)); // 60 kcal = 30 g de fibres
   return{p,k,l,c,x,A,src:E.src,w:S.water+Math.min(1250,A.reduce((a,q)=>a+(WATERX[q]||0),0))}}
@@ -995,7 +996,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 10</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 11</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
