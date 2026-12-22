@@ -172,6 +172,13 @@ const EX = {
   cable_raise:{n:"Élévation latérale à la poulie",cat:"cable",eq:"Poulie basse + poignée simple",s:3,r:[12,15],inc:1,rest:60,side:1,pain:"sh",cue:["Câble passant devant le corps, poignée tenue par la main opposée à la poulie.","Monte le bras sur le côté, légèrement vers l'avant, jusqu'à hauteur d'épaule."],q:"élévation latérale poulie basse"},
   rear_fly:{n:"Oiseau à la machine",cat:"machine",eq:"Machine pec deck en position inversée (reverse fly)",s:3,r:[12,15],inc:2.5,rest:60,cue:["Poitrine contre le dossier, poignées à hauteur d'épaule.","Ouvre les bras vers l'arrière, coudes légèrement fléchis, sans hausser les épaules."],q:"reverse pec deck oiseau machine"},
   dead_bug:{n:"Dead bug",cat:"body",eq:"Tapis",s:3,r:[8,8],rest:45,side:1,noKg:1,cue:["Sur le dos, bras tendus vers le plafond, hanches et genoux à 90°.","Plaque le bas du dos au sol, puis allonge en même temps un bras et la jambe opposée.","Reviens et change de côté, sans que le dos se décolle."],q:"dead bug exercice abdos"},
+  shoulder_press:{n:"Développé épaules à la machine",cat:"machine",eq:"Machine shoulder press (poignées face à face si possible)",s:3,r:[8,10],inc:2.5,rest:120,pain:"sh",push:1,cue:["Fais le serratus punch juste avant.","Règle le siège pour que les poignées démarrent à hauteur du menton ou des oreilles, pas plus bas.","Dos collé au dossier, coudes légèrement devant le buste, jamais grands ouverts sur les côtés.","Pousse vers le haut, redescends en 3 secondes. Arrête avant le pincement, même si l'amplitude est plus courte."],q:"shoulder press machine prise neutre"},
+  incline_db:{n:"Développé incliné haltères, prise neutre",cat:"bench",eq:"Banc incliné à 30° + 2 haltères",s:3,r:[8,12],inc:1,rest:120,pain:"sh",push:1,cue:["Règle le dossier à 30° (2e ou 3e cran) : plus haut, ce sont les épaules qui travaillent.","Haltères au-dessus de la poitrine, paumes face à face, omoplates serrées sur le banc.","Descends en 3 secondes, coudes à 45° du corps, jusqu'à ce qu'ils arrivent au niveau du buste.","Pousse vers le haut en rapprochant légèrement les haltères."],q:"développé incliné haltères prise neutre"},
+  cable_fly:{n:"Écarté pectoraux à la poulie",cat:"cable",eq:"2 poulies à hauteur d'épaule + 2 poignées simples",s:3,r:[12,15],inc:1,rest:60,pain:"sh",cue:["Debout entre les poulies, un pas en avant, coudes légèrement fléchis et fixes.","Rapproche les mains devant la poitrine et serre les pectoraux 1 seconde.","Au retour, arrête quand les mains arrivent à hauteur du buste : ne les laisse pas partir derrière toi.","Pas de double poulie : utilise la machine pec deck avec la même limite."],q:"écarté poulie vis-à-vis pectoraux"},
+  cable_crunch:{n:"Crunch à la poulie haute",cat:"cable",eq:"Poulie haute + corde + tapis",s:3,r:[10,15],inc:2.5,rest:60,cue:["À genoux face à la poulie, corde tenue de chaque côté de la tête.","Enroule le dos en rapprochant les côtes du bassin. Les hanches ne bougent pas.","Souffle à fond en bas, tiens 1 seconde, remonte en 2 secondes.","Ne tire pas avec les bras."],q:"crunch poulie haute à genoux"},
+  knee_raise:{n:"Relevé de genoux à la chaise romaine",cat:"body",eq:"Chaise romaine (appui sur les avant-bras)",s:3,r:[8,15],rest:60,noKg:1,cue:["Avant-bras sur les appuis, dos contre le dossier, épaules basses.","Monte les genoux, puis enroule le bassin vers le haut : c'est cette fin de geste qui fait travailler les abdos.","Redescends en 3 secondes, sans te balancer."],q:"relevé de genoux chaise romaine"},
+  rev_crunch:{n:"Crunch inversé",cat:"body",eq:"Tapis",s:3,r:[10,15],rest:45,noKg:1,cue:["Sur le dos, genoux pliés à 90° au-dessus des hanches, mains au sol le long du corps.","Décolle le bassin en amenant les genoux vers la poitrine, sans élan.","Redescends lentement, vertèbre par vertèbre. Le bas du dos ne se creuse pas."],q:"crunch inversé reverse crunch"},
+  suitcase:{n:"Tenue valise à la kettlebell",cat:"kb",eq:"Kettlebell de 16 kg",s:2,t:30,rest:30,side:1,noKg:1,pain:"hip",cue:["Debout, pieds largeur de hanches, kettlebell dans une main, bras le long du corps.","Reste parfaitement droit : la charge veut te pencher, tes obliques l'en empêchent.","Poids réparti sur les deux pieds, sans déhancher. Change de main."],q:"suitcase hold kettlebell"},
   // ---------- Maison ----------
   scap_push:{n:"Pompes scapulaires",cat:"body",eq:"Sol ou mur",s:2,r:[12,12],rest:30,noKg:1,act:1,cue:["Équivalent maison du serratus punch.","En position de pompe (sur les genoux ou contre un mur), bras tendus.","Sans plier les coudes, laisse la poitrine descendre entre les omoplates, puis pousse le sol au maximum pour écarter les omoplates."],q:"pompes scapulaires serratus"},
   trx_row:{n:"Rowing TRX",cat:"trx",eq:"TRX fixé en hauteur",s:3,r:[10,15],rest:60,noKg:1,cue:["Face à l'ancrage, poignées en mains, corps gainé et incliné vers l'arrière.","Serre les omoplates, puis tire la poitrine vers les poignées.","Plus tes pieds avancent sous l'ancrage, plus c'est difficile."],q:"TRX row"},
@@ -188,18 +195,23 @@ const EX = {
 
 const WARMUP_GYM=["rower","ext_rot","face_pull_w","y_raise"];
 const SESSIONS = {
-  A:{n:"Haut du corps",place:"Salle",dur:"50 min",warm:WARMUP_GYM,ex:["lat_pull","serratus","chest_press","seated_row","lat_raise","hammer","tri"]},
+  A:{n:"Pectoraux + épaules + abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","chest_press","incline_db","lat_pull","lat_raise","cable_fly","cable_crunch"]},
   B:{n:"Bas du corps + fessiers",place:"Salle",dur:"50 min",warm:["rower"],ex:["iso_hip","leg_press","hip_thrust","rdl","leg_curl","pallof","calf"]},
-  C:{n:"Dos + épaules",place:"Salle",dur:"50 min",warm:WARMUP_GYM,ex:["assist_pull","serratus","landmine","chest_row","face_pull","cable_raise","rear_fly","dead_bug"]},
+  C:{n:"Épaules + dos + abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","shoulder_press","chest_row","cable_raise","rear_fly","cable_fly","knee_raise"]},
   MH:{n:"Maison — haut",place:"Maison",dur:"20 min",warm:[],ex:["scap_push","trx_row","trx_push","db_row","trx_y","db_hammer"]},
-  MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]}
+  MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]},
+  ABS:{n:"Maison — abdos + hanche",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","scap_push","dead_bug","rev_crunch","suitcase","plank"]}
 };
 const ACT = {
-  A:{n:"Séance A — Haut du corps",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Dos + épaules",e:"🏋️",train:1},
+  A:{n:"Séance A — Pecs, épaules, abdos",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Épaules, dos, abdos",e:"🏋️",train:1},
   MH:{n:"Maison — haut (20 min)",e:"🏠",train:1},MB:{n:"Maison — bas (20 min)",e:"🏠",train:1},
+  ABS:{n:"Maison — abdos + hanche (20 min)",e:"🧘",train:1},
   hockey:{n:"Hockey",e:"🏑"},hiit:{n:"Cours HIIT",e:"🔥"},run:{n:"Course à pied",e:"🏃"},rest:{n:"Repos",e:"😴"}
 };
 const ACTIVE_KCAL=["A","B","C","MH","MB","hockey","hiit","run"];
+/* Menu par jour (0 = dimanche), sans poisson. Quantités pour une personne, poids crus. */
+const MENU={"1": [{"n": "Petit-déj : skyr, avoine, banane", "d": "250 g de skyr nature + 50 g de flocons d'avoine + 1 banane + 10 g de noix. Mélange dans un bol, sans cuisson.", "p": 36, "k": 515}, {"n": "Midi : poulet, riz, brocoli", "d": "150 g de blanc de poulet + 80 g de riz (poids cru) + 200 g de brocoli + 10 g d'huile d'olive. Poulet en dés à la poêle 8 à 10 min, riz et brocoli à l'eau ou à la vapeur.", "p": 44, "k": 595}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : omelette et salade", "d": "3 œufs + 60 g de jambon blanc + 60 g de pain complet + 200 g de salade et tomates + 5 g d'huile d'olive.", "p": 41, "k": 550}], "2": [{"n": "Petit-déj : skyr, avoine, banane", "d": "250 g de skyr nature + 50 g de flocons d'avoine + 1 banane + 10 g de noix. Mélange dans un bol, sans cuisson.", "p": 36, "k": 515}, {"n": "Midi : poulet, riz, brocoli", "d": "150 g de blanc de poulet + 80 g de riz (poids cru) + 200 g de brocoli + 10 g d'huile d'olive. Poulet en dés à la poêle 8 à 10 min, riz et brocoli à l'eau ou à la vapeur.", "p": 44, "k": 595}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : bœuf, pommes de terre, haricots verts", "d": "150 g de bœuf haché 5 % + 250 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive.", "p": 40, "k": 540}], "3": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550}, {"n": "Midi : chili de bœuf", "d": "150 g de bœuf haché 5 % + 100 g de haricots rouges égouttés + 200 g de tomates concassées + 50 g de riz (cru) + 5 g d'huile. Fais revenir le bœuf, ajoute tomates, haricots et cumin, mijote 20 min.", "p": 46, "k": 590}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : dinde, semoule, légumes couscous", "d": "160 g de dinde + 65 g de semoule (cru) + 250 g de légumes à couscous (carotte, courgette, navet) + 8 g d'huile d'olive.", "p": 50, "k": 550}], "4": [{"n": "Petit-déj : skyr, avoine, banane", "d": "250 g de skyr nature + 50 g de flocons d'avoine + 1 banane + 10 g de noix. Mélange dans un bol, sans cuisson.", "p": 36, "k": 515}, {"n": "Midi : chili de bœuf", "d": "150 g de bœuf haché 5 % + 100 g de haricots rouges égouttés + 200 g de tomates concassées + 50 g de riz (cru) + 5 g d'huile. Fais revenir le bœuf, ajoute tomates, haricots et cumin, mijote 20 min.", "p": 46, "k": 590}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : pâtes bolognaise", "d": "130 g de bœuf haché 5 % + 70 g de pâtes (cru) + 150 g de tomates concassées + 100 g de courgettes + 5 g de parmesan + 5 g d'huile.", "p": 42, "k": 560}], "5": [{"n": "Petit-déj : skyr, avoine, banane", "d": "250 g de skyr nature + 50 g de flocons d'avoine + 1 banane + 10 g de noix. Mélange dans un bol, sans cuisson.", "p": 36, "k": 515}, {"n": "Midi : wraps à la dinde", "d": "2 wraps complets (60 g chacun) + 150 g de dinde grillée + 100 g de crudités + 50 g de fromage blanc 0 % + 15 g de feta. Fromage blanc, sel et citron pour la sauce.", "p": 54, "k": 625}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : filet mignon, patate douce, chou-fleur", "d": "160 g de filet mignon de porc + 250 g de patate douce + 200 g de chou-fleur + 8 g d'huile d'olive. Porc et patate douce au four, 180 °C, 30 min ; porc cuit à 70 °C à cœur.", "p": 42, "k": 530}], "6": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550}, {"n": "Midi : salade de lentilles et œufs", "d": "70 g de lentilles sèches (cuites 20 min à l'eau) + 2 œufs durs + 80 g de jambon blanc + 150 g de crudités + 8 g d'huile d'olive et vinaigre.", "p": 49, "k": 595}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : bœuf, pommes de terre, haricots verts", "d": "150 g de bœuf haché 5 % + 250 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive.", "p": 40, "k": 540}], "0": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550}, {"n": "Midi : poulet rôti, pommes de terre", "d": "170 g de blanc de poulet sans peau + 300 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive. Pommes de terre au four, 200 °C, 40 min.", "p": 48, "k": 575}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315}, {"n": "Soir : dinde, semoule, légumes couscous", "d": "160 g de dinde + 65 g de semoule (cru) + 250 g de légumes à couscous (carotte, courgette, navet) + 8 g d'huile d'olive.", "p": 50, "k": 550}]};
+const MENU_ACTIVE={"n": "En plus, jour actif : pain et beurre de cacahuète", "d": "60 g de pain complet + 20 g de beurre de cacahuète, 1 h à 1 h 30 avant l'effort.", "p": 10, "k": 265};
 const FOODS=[
   {g:"Repas types",items:[
     {n:"Petit-déj type",d:"250 g skyr + 50 g avoine + banane + 15 g noix",p:33,k:555},
@@ -219,10 +231,11 @@ const FOODS=[
 
 /* ===================== DONNÉES ===================== */
 const KEY="recompo-v1";
-const DEF={settings:{start:"2026-11-09",plan:{1:"hockey",2:"A",3:"hiit",4:"B",5:"MH",6:"rest",0:"run"},kRest:2000,kActive:2250,protein:140},
+const PLAN2={1:"hockey",2:"A",3:"ABS",4:"B",5:"C",6:"rest",0:"run"};
+const DEF={settings:{prog:2,start:"2026-11-09",cycle:"2026-12-21",plan:{...PLAN2},kRest:2000,kActive:2250,protein:140},
   workouts:{},acts:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);return o}}catch(e){}return structuredClone(DEF)}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!d.settings.prog){o.settings.plan={...PLAN2};o.settings.cycle="2026-12-21";o.settings.prog=2}return o}}catch(e){}return structuredClone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Erreur d'enregistrement")}}
 
 /* ===================== DATES ===================== */
@@ -231,7 +244,7 @@ const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const today=()=>iso(new Date());
 const fmt=(s,long)=>parse(s).toLocaleDateString("fr-BE",long?{weekday:"long",day:"numeric",month:"long"}:{weekday:"short",day:"numeric",month:"short"});
-function weekOf(s){const diff=Math.floor((parse(s)-parse(db.settings.start))/864e5);return diff<0?0:Math.floor(diff/7)+1}
+function weekOf(s){const diff=Math.floor((parse(s)-parse(s>=db.settings.cycle?db.settings.cycle:db.settings.start))/864e5);return diff<0?0:Math.floor(diff/7)+1}
 function phaseOf(w){
   if(w<=0)return{n:"Avant le début du programme",short:"Avant le début",rir:""};
   const c=((w-1)%12)+1;
@@ -240,7 +253,7 @@ function phaseOf(w){
   return{n:"Progression : les 2 dernières répétitions sont dures",short:"Progression",rir:"garde 1 à 2 répétitions en réserve"};
 }
 const planOf=s=>db.settings.plan[parse(s).getDay()]||"rest";
-function actOf(s){const w=db.workouts[s];if(w&&w.s)return w.s;return planOf(s)}
+function actOf(s){const w=db.workouts[s];if(w&&w.s)return w.s;return db.acts[s]||planOf(s)}
 function isDone(s){const w=db.workouts[s];if(w&&w.done)return true;return!!db.acts[s]}
 function statusOf(s){
   const p=planOf(s),done=isDone(s);
@@ -327,7 +340,7 @@ function rToday(){
       a.train?`<button class="btn" onclick="openSession('${t}','${p}')">Commencer la séance</button>`:
       p==="rest"?`<div class="muted small">Jour de repos. Si tu as le temps : 10 minutes de marche et l'isométrie de hanche.</div><button class="btn sec" style="margin-top:10px" onclick="openSession('${t}','MH')">Faire quand même une séance maison</button>`:
       `<button class="btn" onclick="markAct('${t}',true)">Marquer comme fait</button>`}
-    ${!done&&a.train?`<button class="btn sec" style="margin-top:8px" onclick="openSession('${t}','${p==="B"?"MB":"MH"}')">Pas le temps d'aller à la salle : version maison 20 min</button>`:""}
+    ${!done&&a.train&&SESSIONS[p].place==="Salle"?`<button class="btn sec" style="margin-top:8px" onclick="openSession('${t}','${p==="B"?"MB":"MH"}')">Pas le temps d'aller à la salle : version maison 20 min</button>`:""}
   </div>
   <div class="card"><h2>Régularité</h2><div class="stats">
     <div><b>${st.weekDone}/${st.weekPlan}</b><span>cette semaine</span></div>
@@ -338,7 +351,7 @@ function rToday(){
     <div class="gauge"><div style="width:${Math.min(100,tot.p/tg.p*100)}%"></div></div>
     <div class="row small" style="margin-top:6px"><span style="flex:1">Calories</span><b>${Math.round(tot.k)} / ${tg.k} kcal</b></div>
     <div class="gauge ${tot.k>tg.k?"over":""}"><div style="width:${Math.min(100,tot.k/tg.k*100)}%"></div></div>
-    <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Ajouter un repas</button></div>
+    <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Voir le menu du jour</button></div>
   <div class="card"><h2>Pesée du matin</h2>
     <div class="row"><input id="qw" type="number" inputmode="decimal" step="0.1" placeholder="kg, à jeun, après les toilettes" value="${wt??""}"><button class="btn small" onclick="saveW('qw','weight')">OK</button></div>
     ${sunday?`<label class="f">Tour de taille au nombril (le dimanche)</label><div class="row"><input id="qwa" type="number" inputmode="decimal" step="0.5" placeholder="cm" value="${db.waist[t]??""}"><button class="btn small" onclick="saveW('qwa','waist')">OK</button></div>`:""}
@@ -371,13 +384,13 @@ function rWorkout(){
   head("Séance",fmt(wDate,true));
   const r=rec&&rec.s===sess?rec:{s:sess,warm:{},ex:{},pain:{}};
   let html=`<div class="card"><div class="row"><button class="btn sec small" onclick="wNav(-1)">‹</button><b style="flex:1;text-align:center">${fmt(wDate)}</b><button class="btn sec small" onclick="wNav(1)">›</button></div>
-    <div class="seg" style="margin-top:10px">${Object.keys(SESSIONS).map(k=>`<button class="${k===sess?"on":""}" onclick="wSess='${k}';rWorkout()">${k.length===1?"Salle "+k:k==="MH"?"Maison haut":"Maison bas"}</button>`).join("")}</div>
+    <div class="seg" style="margin-top:10px">${Object.keys(SESSIONS).map(k=>`<button class="${k===sess?"on":""}" onclick="wSess='${k}';rWorkout()">${k.length===1?"Salle "+k:({MH:"Maison haut",MB:"Maison bas",ABS:"Maison abdos"})[k]}</button>`).join("")}</div>
     <div style="margin-top:10px"><b>${h(S.n)}</b> <span class="muted small">· ${S.place} · ${S.dur}</span></div>
     <div class="muted small">${w>0?"Semaine "+w+" · ":""}${h(ph.n)}${ph.rir?" · "+ph.rir:""}</div>
     ${rec&&rec.s!==sess?`<div class="tip warn">Une autre séance (${h(SESSIONS[rec.s]?.n||rec.s)}) est déjà notée ce jour-là. Si tu remplis celle-ci, elle la remplacera.</div>`:""}
     ${rec&&rec.done&&rec.s===sess?`<div class="tip ok">✅ Séance terminée.</div>`:""}</div>`;
   if(S.warm.length)html+=`<div class="card"><h2>Échauffement</h2>${S.warm.map(id=>{const e=EX[id];return`<label class="check"><input type="checkbox" ${r.warm[id]?"checked":""} onchange="setWarm('${id}',this.checked)"><div><b>${h(e.n)}</b><div class="muted small">${e.t?Math.round(e.t/60)+" min":e.s+" × "+e.r[0]+(e.side?" par bras":"")} · ${h(e.eq)}</div><details class="small"><summary class="muted">Comment faire</summary><ol class="cues">${e.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details></div></label>`}).join("")}</div>`;
-  S.ex.forEach(id=>html+=exCard(id,r));
+  [...S.ex,...Object.keys(r.ex).filter(x=>EX[x]&&!S.ex.includes(x))].forEach(id=>html+=exCard(id,r));
   html+=`<div class="card"><h2>Fin de séance</h2>
     <div class="small muted">Douleur maximale ressentie pendant la séance (0 = rien, 10 = insupportable)</div>
     <div class="pain"><span>Épaule</span><input type="range" min="0" max="10" value="${r.pain.sh??0}" oninput="setPain('sh',this.value)"><b id="p_sh">${r.pain.sh??0}/10</b></div>
@@ -467,8 +480,12 @@ function rCal(){
 function calNav(n){const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);calMonth=iso(d).slice(0,7);rCal()}
 
 /* ===================== NUTRITION ===================== */
-function targets(d){const a=planOf(d);const act=ACTIVE_KCAL.includes(a)||isDone(d);return{p:db.settings.protein,k:act&&a!=="rest"?db.settings.kActive:db.settings.kRest}}
+function targets(d){const a=isDone(d)?actOf(d):planOf(d);const act=ACTIVE_KCAL.includes(a);return{p:db.settings.protein,k:act?db.settings.kActive:db.settings.kRest}}
 function dayTotals(d){return(db.food[d]||[]).reduce((a,x)=>({p:a.p+x.p,k:a.k+x.k}),{p:0,k:0})}
+function menuOf(d){const m=MENU[parse(d).getDay()];return targets(d).k===db.settings.kActive?[...m,MENU_ACTIVE]:m}
+function addMenu(i){const x=menuOf(fDate)[i];addFood({n:x.n,p:x.p,k:x.k})}
+function menuCard(){const m=menuOf(fDate),L=db.food[fDate]||[];
+  return`<div class="card list"><h2>Menu du jour</h2><div class="muted small" style="margin-bottom:6px">Total : ${m.reduce((a,x)=>a+x.p,0)} g de protéines · ${m.reduce((a,x)=>a+x.k,0)} kcal. Touche un repas quand tu l'as mangé.</div>${m.map((x,i)=>`<button class="item" onclick="addMenu(${i})"><span>${L.some(y=>y.n===x.n)?"✅ ":""}${h(x.n)}<br><small>${h(x.d)}</small></span><small style="white-space:nowrap">${x.p} g · ${x.k} kcal</small></button>`).join("")}</div>`}
 function rFood(){
   head("Nutrition",fmt(fDate,true));
   const L=db.food[fDate]||[],tot=dayTotals(fDate),tg=targets(fDate);
@@ -479,6 +496,7 @@ function rFood(){
     <div class="row small" style="margin-top:6px"><span style="flex:1">Calories ${tg.k===db.settings.kActive?"(jour actif)":"(jour de repos)"}</span><b>${Math.round(tot.k)} / ${tg.k} kcal</b></div>
     <div class="gauge ${tot.k>tg.k?"over":""}"><div style="width:${Math.min(100,tot.k/tg.k*100)}%"></div></div>
     ${tot.p<tg.p&&fDate===today()&&new Date().getHours()>=17?`<div class="tip warn">Il te manque ${Math.round(tg.p-tot.p)} g de protéines : un skyr ou une whey ce soir.</div>`:""}</div>
+    ${menuCard()}
     <div class="card"><h2>Mangé ${fDate===today()?"aujourd'hui":"ce jour-là"}</h2>${L.length?L.map((x,i)=>`<div class="food"><div><div>${h(x.n)}</div><div class="muted small">${x.p} g prot. · ${x.k} kcal</div></div><button onclick="delFood(${i})">✕</button></div>`).join(""):`<div class="muted small">Rien pour l'instant. Touche un aliment ci-dessous pour l'ajouter.</div>`}</div>
     ${groups.map(g=>`<div class="card list"><h2>${h(g.g)}</h2>${g.items.map((x,i)=>`<button class="item" onclick='addFood(${JSON.stringify({n:x.n,p:x.p,k:x.k})})'><span>${h(x.n)}${x.d?`<br><small>${h(x.d)}</small>`:""}</span><small>${x.p} g · ${x.k} kcal</small></button>`).join("")}</div>`).join("")}
     <div class="card"><h2>Ajouter un autre aliment</h2>
@@ -529,7 +547,7 @@ function rSettings(){
   const S=db.settings,days=[[1,"Lundi"],[2,"Mardi"],[3,"Mercredi"],[4,"Jeudi"],[5,"Vendredi"],[6,"Samedi"],[0,"Dimanche"]];
   $("#app").innerHTML=`<div class="card"><h2>Semaine type</h2>
     ${days.map(([k,n])=>`<div class="plan-row"><span>${n}</span><select onchange="db.settings.plan[${k}]=this.value;save()">${Object.keys(ACT).map(a=>`<option value="${a}" ${S.plan[k]===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select></div>`).join("")}</div>
-    <div class="card"><h2>Programme</h2><label class="f">Date de début (semaine 1)</label><input type="date" value="${S.start}" style="width:100%" onchange="db.settings.start=this.value;save()">
+    <div class="card"><h2>Programme</h2><label class="f">Date de début (semaine 1)</label><input type="date" value="${S.cycle}" style="width:100%" onchange="if(this.value){db.settings.cycle=this.value;save()}">
       <div class="muted small" style="margin-top:6px">Cycle de 12 semaines : semaines 1–2 apprentissage, semaine 8 décharge, puis ça recommence.</div></div>
     <div class="card"><h2>Cibles nutrition</h2>
       <label class="f">Protéines par jour (g)</label><input type="number" value="${S.protein}" style="width:100%" onchange="db.settings.protein=+this.value;save()">
@@ -538,7 +556,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 1</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 3</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}

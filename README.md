@@ -5,10 +5,11 @@ Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
 ## Ce que fait l'app
 
 - **Aujourd'hui** : l'activité prévue selon la semaine type, la semaine du programme et sa phase, la régularité (séances de la semaine, semaines complètes d'affilée), les jauges nutrition, la pesée du matin et, le dimanche, le tour de taille.
-- **Séance** : 5 séances au choix.
-  - Salle A : haut du corps (tirage vertical, serratus punch, chest press, tirage horizontal, élévations latérales, curl marteau, triceps).
+- **Séance** : 6 séances au choix.
+  - Salle A : pectoraux, épaules, abdos (serratus punch, chest press, développé incliné, tirage vertical, élévations latérales, écarté poulie, crunch poulie).
   - Salle B : bas du corps et fessiers, adaptée au trochanter (isométrie contre le mur, presse, hip thrust, soulevé de terre jambes tendues, leg curl, Pallof press, mollets).
-  - Salle C : dos et épaules (tractions assistées, serratus punch, landmine press, rowing poitrine appuyée, face pull, élévation à la poulie, oiseau, dead bug).
+  - Salle C : épaules, dos, abdos (serratus punch, développé épaules, rowing poitrine appuyée, élévation à la poulie, oiseau, écarté poulie, relevé de genoux).
+  - Maison abdos : 20 minutes, tapis et kettlebell.
   - Maison haut et Maison bas : 20 minutes avec haltères, kettlebell et TRX.
 
   Pour chaque exercice : un pictogramme du matériel, le réglage de la machine, les consignes pas à pas, un bouton pour prendre en photo ta propre machine, un lien vers des images. Chaque série se valide d'une touche (✓) et lance le minuteur de repos. L'app propose la charge du jour à partir de ta dernière séance :
@@ -17,7 +18,7 @@ Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
   - douleur au-dessus de 3/10 la fois précédente : charge réduite.
   En fin de séance, tu notes la douleur à l'épaule et à la hanche. En semaine 8 (décharge), le nombre de séries est divisé par deux.
 - **Calendrier** : chaque jour en vert (fait) ou en rouge (manqué), le taux de régularité du mois. Touche un jour pour voir la séance ou marquer le hockey, le HIIT ou la course comme faits.
-- **Nutrition** : jauges protéines et calories (cible plus haute les jours actifs), repas types et aliments à ajouter d'une touche, aliments personnels.
+- **Nutrition** : menu différent chaque jour de la semaine (quantités crues, sans poisson), jauges protéines et calories (cible plus haute les jours actifs), repas types et aliments à ajouter d'une touche, aliments personnels.
 - **Mesures** : poids moyen sur 7 jours, courbes par semaine, tour de taille, conseil d'ajustement.
 - **Réglages** (roue dentée en haut à droite) : semaine type, date de début, cibles, export et restauration des données.
 
