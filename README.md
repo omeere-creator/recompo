@@ -64,3 +64,7 @@ Le raccourci iPhone « Recompo Santé » copie poids, masse grasse, calories act
 ## Activités et balance
 
 Calendrier → Mes activités : tableau sur 7 jours, 4 ou 12 semaines. Mesures → Ma balance : mesures, lecture automatique et explication par IA (clé Claude dans Réglages).
+
+## Synchronisation automatique
+
+Le raccourci iPhone envoie son texte dans le ticket n° 1 d'un dépôt GitHub privé (PATCH /repos/PSEUDO/DEPOT/issues/1, champ body). Recompo le lit à chaque ouverture. Dépôt et jeton se règlent dans Réglages.
