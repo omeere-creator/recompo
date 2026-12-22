@@ -664,15 +664,15 @@ function rCal(){
 let actN=7;
 function actTable(){
   const t=today(),R=[];let mi=0,kc=0,st=0,hm=0,hk=0,hs=0;const by={};
-  for(let i=0;i<actN;i++){const d=addDays(t,-i);if(d<db.settings.start)break;
+  for(let i=0;i<actN;i++){const d=addDays(t,-i);if(d<db.settings.start&&!db.health[d]&&!isDone(d))continue;
     const w=db.workouts[d],H=db.health[d],A=dayActs(d),done=isDone(d),plan=planOf(d);
     const sets=w&&w.ex?Object.values(w.ex).reduce((a,x)=>a+x.filter(y=>y&&y.ok).length,0):0;
     A.forEach(a=>{const o=by[a]=by[a]||{f:0,p:0};if(doneAct(d,a))o.f++;if(d<t||doneAct(d,a))o.p++});
     if(H){if(H.min!=null){mi+=H.min;hm++}if(H.k!=null){kc+=H.k*WATCH;hk++}if(H.steps!=null){st+=H.steps;hs++}}
     const names=A.length?A.map(a=>`${doneAct(d,a)?"✅":d===t?"⏳":"❌"} ${ACT[a].e} ${h(SHORT[a]||ACT[a].n)}`).join("<br>"):d<db.settings.planFrom?`<span class="muted">rien de noté</span>`:"😴 Repos";
-    R.push(`<tr onclick="calSel='${d}';calMonth='${d.slice(0,7)}';keepRender()"><th style="white-space:nowrap;font-weight:500">${parse(d).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}</th><td style="text-align:left">${names}${sets?`<div class="muted" style="font-size:12px">${sets} série${sets>1?"s":""}</div>`:""}</td><td>${H&&H.min!=null?H.min:"–"}</td><td style="font-weight:400">${H&&H.k!=null?Math.round(H.k*WATCH):"–"}</td><td>${H&&H.steps!=null?H.steps.toLocaleString("fr-BE"):"–"}</td></tr>`)}
+    R.push(`<tr onclick="calSel='${d}';calMonth='${d.slice(0,7)}';keepRender()"><th style="white-space:nowrap;font-weight:500">${parse(d).toLocaleDateString("fr-BE",actN>28?{day:"numeric",month:"short"}:{weekday:"short",day:"numeric"})}</th><td style="text-align:left">${names}${sets?`<div class="muted" style="font-size:12px">${sets} série${sets>1?"s":""}</div>`:""}</td><td>${H&&H.min!=null?H.min:"–"}</td><td style="font-weight:400">${H&&H.k!=null?Math.round(H.k*WATCH):"–"}</td><td>${H&&H.steps!=null?H.steps.toLocaleString("fr-BE"):"–"}</td></tr>`)}
   const nf=v=>Math.round(v).toLocaleString("fr-BE");
-  return`<div class="card"><h2>Mes activités</h2><div class="seg" style="margin-bottom:8px">${[[7,"7 jours"],[28,"4 semaines"],[84,"12 semaines"]].map(([n,l])=>`<button class="${n===actN?"on":""}" onclick="actN=${n};keepRender()">${l}</button>`).join("")}</div>
+  return`<div class="card"><h2>Mes activités</h2><div class="seg" style="margin-bottom:8px">${[[7,"7 jours"],[28,"4 semaines"],[84,"12 semaines"],[365,"1 an"]].map(([n,l])=>`<button class="${n===actN?"on":""}" onclick="actN=${n};keepRender()">${l}</button>`).join("")}</div>
     <div class="stats" style="margin-bottom:8px">${Object.values(by).some(o=>o.f)?Object.keys(by).filter(a=>by[a].f).slice(0,6).map(a=>`<div><b>${by[a].f}</b><span>${ACT[a].e} ${h(SHORT[a]||ACT[a].n)}</span></div>`).join(""):`<div><b>0</b><span>activité faite</span></div>`}</div>
     <table class="mac"><thead><tr><th>Jour</th><th style="text-align:left">Activité</th><th>Min</th><th>kcal</th><th>Pas</th></tr></thead><tbody>${R.join("")}
     ${hm||hk||hs?`<tr><th>Total</th><td></td><td><b>${hm?nf(mi):"–"}</b></td><td>${hk?nf(kc):"–"}</td><td><b>${hs?nf(st):"–"}</b></td></tr>`:""}</tbody></table>
@@ -707,7 +707,7 @@ function parseNum(t,int){const m=String(t).replace(/[\u00a0\u202f\u2009]/g," ").
   const i=Math.max(v.lastIndexOf(","),v.lastIndexOf("."));if(i>=0)v=v.slice(0,i).replace(/[.,]/g,"")+"."+v.slice(i+1);return parseFloat(v)}
 /* lit « cle=valeur » ; plusieurs lignes sous une clé sont additionnées (sauf poids et graisse) */
 function parseHealth(txt){
-  const B={};let k=null;String(txt).split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(poids|date|graisse|dategraisse|maigre|datemaigre|muscle|eau|viscerale|os|souscutanee|metabolisme|agemeta|actives|exercice|pas|jour)\s*[=:]\s*(.*)$/i);if(m){k=m[1].toLowerCase();B[k]=[];if(m[2].trim())B[k].push(m[2])}else if(k&&l.trim())B[k].push(l)});
+  const B={};let k=null;String(txt).split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(poids|date|graisse|dategraisse|maigre|datemaigre|muscle|eau|viscerale|os|souscutanee|metabolisme|agemeta|actives|dateactives|exercice|dateexercice|pas|datepas|jour)\s*[=:]\s*(.*)$/i);if(m){k=m[1].toLowerCase();B[k]=[];if(m[2].trim())B[k].push(m[2])}else if(k&&l.trim())B[k].push(l)});
   if(!Object.keys(B).length)return null;const o={d:today(),bad:[]};
   if(B.jour&&B.jour[0]){const j=parseDay(B.jour[0]);if(j)o.d=j;else o.bad.push("jour");const hm=B.jour[0].match(/(\d{1,2})[:h](\d{2})(?::\d{2})?/);if(hm&&+hm[1]<24)o.h=+hm[1]+hm[2]/60}
   if(o.d>today())o.d=today();
@@ -722,6 +722,11 @@ function parseHealth(txt){
   Object.entries({muscle:"mus",eau:"water",viscerale:"visc",os:"bone",souscutanee:"sub",metabolisme:"bmr",agemeta:"age"}).forEach(([k,z])=>{if(B[k]&&B[k][0]){const v=parseNum(B[k][0]);if(v>0)(o.sc=o.sc||{})[z]=v;else o.bad.push(k)}});
   if(B.maigre&&B.maigre[0]){const v=parseNum(B.maigre[0]);if(o.w&&v>25&&v<o.w){o.lean=Math.round(v*10)/10;o.fat=Math.round((1-v/o.w)*1000)/10}else o.bad.push("maigre")}
   if(B.graisse&&B.graisse[0]){let v=parseNum(B.graisse[0]);if(v<1)v*=100;if(v>=3&&v<=60)o.fat=Math.round(v*10)/10;else o.bad.push("graisse")}
+  // montre sur plusieurs jours : une valeur et une date par ligne ; les jours à 0 (montre non portée) sont ignorés
+  [["actives","dateactives","k",x=>parseNum(x)*(/kj/i.test(x)?.239:1),6000],["exercice","dateexercice","min",x=>{const m=x.match(/(\d+)\s*h(?:\s*(\d+))?/i);return m?+m[1]*60+(+m[2]||0):parseNum(x)},900],["pas","datepas","steps",x=>parseNum(x,1),100000]].forEach(([a,b,z,f,mx])=>{
+    if(!B[b]||!B[b].length)return;const V=B[a]||[],S={};if(V.length!==B[b].length){o.bad.push(a);delete B[a];return}
+    V.forEach((t,i)=>{const d=parseDay(B[b][i]),v=f(t);if(d&&d<=today()&&v>0)S[d]=(S[d]||0)+v});delete B[a];
+    Object.keys(S).forEach(d=>{const v=Math.round(S[d]);if(v>=mx)return;if(d===o.d)o[z]=v;else((o.days=o.days||{})[d]=o.days[d]||{})[z]=v})});
   if(B.actives&&B.actives.length){let v=sum(B.actives,x=>parseNum(x)*(/kj/i.test(x)?.239:1));if(B.actives.length===1&&v<10&&/\d[.,]\d{3}\b/.test(B.actives[0]))v*=1000;if(v>=0&&v<6000)o.k=Math.round(v);else o.bad.push("actives")}
   if(B.exercice&&B.exercice.length){const v=sum(B.exercice,x=>{const m=x.match(/(\d+)\s*h(?:\s*(\d+))?/i);return m?+m[1]*60+(+m[2]||0):parseNum(x)});if(v>=0&&v<900)o.min=Math.round(v);else o.bad.push("exercice")}
   if(B.pas&&B.pas.length){const v=sum(B.pas,x=>parseNum(x,1));if(v>=0&&v<100000)o.steps=v;else o.bad.push("pas")}
@@ -734,6 +739,7 @@ function applyHealth(o,wd){
   if(o.hist)Object.assign(db.weight,o.hist);
   if(o.w!=null&&wd&&wd<=today()){db.weight[wd]=o.w;if(o.fat!=null)db.fat[wd]=o.fat;if(o.sc)db.scale[wd]={...(db.scale[wd]||{}),...o.sc}}
   if(o.fatH)Object.assign(db.fat,o.fatH);
+  if(o.days)Object.keys(o.days).forEach(d=>{const x=o.days[d],y=db.health[d]||{};db.health[d]={k:x.k??y.k??null,min:x.min??y.min??null,steps:x.steps??y.steps??null,h:24}});
   if(o.k!=null||o.min!=null||o.steps!=null){const n=new Date(),old=db.health[o.d]||{},h=o.h!=null?o.h:o.d===today()?n.getHours()+n.getMinutes()/60:Math.max(old.h||0,22);
     if(!(old.h>h))db.health[o.d]={k:o.k??old.k??null,min:o.min??old.min??null,steps:o.steps??old.steps??null,h:Math.round(h*100)/100}}}
 function saveHealth(){
@@ -771,7 +777,7 @@ function healthCard(){
       (o.w!=null?r("Poids",o.w.toLocaleString("fr-BE")+" kg"):"")+(o.fat!=null?r("Masse grasse",o.fat.toLocaleString("fr-BE")+" %"):"")+
       (o.hist?r("Historique",Object.keys(o.hist).length+" jours de pesée depuis le "+fmt(Object.keys(o.hist).sort()[0])):"")+
       (o.w!=null?`<label class="f">Date de ${o.hist?"la dernière":"cette"} pesée${o.wd?"":" (non reconnue, à vérifier)"}</label><input type="date" id="iwd" max="${t}" value="${o.wd||o.d}" style="width:100%;margin-bottom:6px">`:"")+
-      (o.k!=null?r("Calories actives",nf(o.k)+" → "+nf(o.k*WATCH)+" kcal (− 20 %)"):"")+(o.min!=null?r("Exercice",o.min+" min"):"")+(o.steps!=null?r("Pas",nf(o.steps)):"")+(o.fatH?r("Historique masse grasse",Object.keys(o.fatH).length+" jours"):"")+(o.sc?Object.keys(o.sc).map(k=>r(SC[k][0],n1(o.sc[k])+" "+SC[k][1])).join(""):"")+
+      (o.k!=null?r("Calories actives",nf(o.k)+" → "+nf(o.k*WATCH)+" kcal (− 20 %)"):"")+(o.min!=null?r("Exercice",o.min+" min"):"")+(o.steps!=null?r("Pas",nf(o.steps)):"")+(o.days?r("Historique montre",Object.keys(o.days).length+" jours depuis le "+fmt(Object.keys(o.days).sort()[0])):"")+(o.fatH?r("Historique masse grasse",Object.keys(o.fatH).length+" jours"):"")+(o.sc?Object.keys(o.sc).map(k=>r(SC[k][0],n1(o.sc[k])+" "+SC[k][1])).join(""):"")+
       (o.bad.length?`<div class="tip warn">Non compris : ${o.bad.join(", ")}. Envoie une capture de ce cadre à Claude.<br><code>${h(impRaw.slice(0,300))}</code></div>`:"")+
       (p!=="rest"&&!ACT[p].train&&!isDone(o.d)?`<label class="check" style="border:0"><input type="checkbox" id="iact" ${(o.min||0)>=45?"checked":""}><span class="small">${ACT[p].e} ${h(ACT[p].n)} est fait</span></label>`:"")+
       `<div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" onclick="imp=null;impRaw='';keepRender()">Annuler</button><button class="btn" style="flex:2" onclick="saveHealth()">Enregistrer</button></div>`;
@@ -1116,7 +1122,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 13</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 14</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
