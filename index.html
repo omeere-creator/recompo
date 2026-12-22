@@ -568,13 +568,18 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 5</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 6</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
 
 /* ===================== DÉMARRAGE ===================== */
-if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
+if("serviceWorker"in navigator&&window.isSecureContext&&location.protocol.startsWith("http")){
+  const had=!!navigator.serviceWorker.controller,t0=Date.now();let done=false;
+  // nouvelle version installée juste après l'ouverture : recharge une fois
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done&&Date.now()-t0<15000){done=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+}
 let dayOpen=today();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today()!==dayOpen){dayOpen=today();fDate=wDate=calSel=dayOpen;calMonth=dayOpen.slice(0,7);wSess=null;render()}});
 go("today");
