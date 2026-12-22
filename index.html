@@ -238,6 +238,174 @@ const FOODS=[
     {n:"Verre de vin rouge 15 cl",p:0,k:125,c:1,l:0,f:0}]}
 ];
 
+/* Base d'aliments : [nom, portion, grammes de la portion, puis pour 100 g : kcal, protéines, glucides, lipides, fibres, synonymes] */
+const BASE=[
+["Pain au chocolat","pièce",70,415,7,45,23,2.5,"couque chocolat chocolatine"],
+["Croissant","pièce",60,410,8,45,21,2.5,""],
+["Couque aux raisins","pièce",100,340,6,47,14,2,"pain aux raisins"],
+["Couque suisse","pièce",110,350,6,50,14,2,""],
+["Craquelin","tranche",60,370,8,56,12,2,"cramique brioche sucre"],
+["Brioche","tranche",40,370,8,50,15,2,""],
+["Chausson aux pommes","pièce",110,320,4,38,17,2,""],
+["Gaufre de Liège","pièce",100,420,6,53,20,1.5,"gauffre"],
+["Gaufre de Bruxelles","pièce",90,290,7,38,12,1.5,"gauffre"],
+["Crêpe nature","pièce",50,200,6.5,28,6.5,1,"crepe"],
+["Crêpe au sucre","pièce",60,235,5.5,39,6,1,"crepe"],
+["Donut","pièce",60,420,5.5,48,23,1.5,"beignet"],
+["Muffin au chocolat","pièce",90,420,5.5,50,22,2,""],
+["Baguette","quart (65 g)",65,275,9,56,1.3,3.5,"pain blanc"],
+["Pistolet","pièce",50,280,9,56,1.8,3,"petit pain"],
+["Pain blanc","tranche",35,265,8.5,50,2.5,3,""],
+["Pain complet","tranche",35,245,9,41,3,7,"gris"],
+["Pain de mie","tranche",30,270,8,49,4,3,"toast"],
+["Biscotte","pièce",10,400,11,73,6,5,""],
+["Beurre","noisette (10 g)",10,745,0.7,0.6,82,0,""],
+["Confiture","cuillère à soupe (20 g)",20,250,0.4,60,0.1,1,""],
+["Miel","cuillère à soupe (20 g)",20,320,0.3,80,0,0,""],
+["Choco à tartiner","cuillère à soupe (20 g)",20,540,6,57,31,3.5,"nutella pate a tartiner"],
+["Speculoos à tartiner","cuillère à soupe (20 g)",20,580,3,57,38,1,""],
+["Beurre de cacahuète","cuillère à soupe (20 g)",20,600,25,13,50,6,""],
+["Corn flakes","bol (40 g)",40,375,7.5,83,1,3,"cereales"],
+["Yaourt nature","pot (125 g)",125,60,4,5,3,0,"yahourt"],
+["Yaourt aux fruits","pot (125 g)",125,90,3.5,14,2.3,0.3,"yahourt"],
+["Yaourt grec","pot (150 g)",150,115,6,4,8.5,0,"yahourt"],
+["Skyr nature","pot (150 g)",150,63,10.5,4,0.2,0,""],
+["Fromage blanc 0 %","bol (150 g)",150,46,8,3.5,0.1,0,""],
+["Fromage blanc entier","bol (150 g)",150,95,7.5,3.5,6,0,""],
+["Mousse au chocolat","pot (60 g)",60,290,5.5,30,16,2,""],
+["Crème dessert","pot (125 g)",125,130,3.5,21,3.5,0.5,"danette pudding"],
+["Riz au lait","pot (125 g)",125,130,3.5,21,3.2,0.3,""],
+["Œuf","pièce",55,140,12.5,0.7,9.7,0,"oeuf dur plat"],
+["Omelette 2 œufs","portion",120,160,11.5,0.7,12.5,0,"oeuf"],
+["Jambon blanc","tranche",40,110,20,1,3,0,"cuit"],
+["Jambon cru","tranche",20,220,27,0.5,12,0,"serrano parme ardenne"],
+["Salami","tranche",15,400,20,1.5,35,0,"saucisson"],
+["Américain préparé","portion (80 g)",80,270,14,3,22.5,0.5,"filet americain"],
+["Lardons","portion (50 g)",50,275,17,0.7,23,0,"bacon"],
+["Poulet cuit","filet (130 g)",130,150,30,0,3,0,"blanc poulet"],
+["Cuisse de poulet rôtie","pièce",130,215,25,0,13,0,""],
+["Nuggets de poulet","pièce",18,260,14,17,15,1,""],
+["Dinde cuite","portion (130 g)",130,140,30,0,2,0,""],
+["Steak de bœuf cuit","pièce (150 g)",150,175,28,0,7,0,"boeuf entrecote bavette"],
+["Haché de bœuf 5 % cuit","portion (120 g)",120,155,26,0,5.5,0,"boeuf steak"],
+["Haché porc-bœuf cuit","portion (120 g)",120,255,21,2,18,0,"boeuf hamburger viande"],
+["Saucisse","pièce (120 g)",120,290,15,2,25,0,"chipolata"],
+["Merguez","pièce",50,300,16,1.5,25.5,0,""],
+["Boulettes sauce tomate","portion (250 g)",250,150,9,8,9,1,"boulet liegeoise"],
+["Côte de porc cuite","pièce (150 g)",150,215,27,0,12,0,""],
+["Agneau cuit","portion (130 g)",130,230,26,0,14,0,"gigot"],
+["Tofu","portion (100 g)",100,130,13,2,8,1,""],
+["Falafel","pièce",20,290,10,28,14,7,""],
+["Gouda","tranche",30,365,24,0.5,30,0,"fromage"],
+["Emmental râpé","poignée (30 g)",30,375,28,0.5,29,0,"fromage gruyere"],
+["Comté","morceau (30 g)",30,415,27,0.5,34,0,"fromage"],
+["Camembert","portion (30 g)",30,285,20,0.5,22.5,0,"fromage brie"],
+["Chèvre frais","portion (30 g)",30,210,12,2,17,0,"fromage"],
+["Mozzarella","boule (125 g)",125,250,18,1.5,19,0,"fromage"],
+["Feta","portion (50 g)",50,265,16,1,21.5,0,"fromage"],
+["Parmesan","cuillère à soupe (10 g)",10,400,35,0,29,0,"fromage"],
+["Fromage à tartiner","cuillère à soupe (20 g)",20,240,6,4,22,0,"philadelphia"],
+["Riz cuit","portion (180 g)",180,135,2.8,29,0.3,0.6,""],
+["Pâtes cuites","assiette (220 g)",220,150,5.3,30,0.8,1.6,"spaghetti penne"],
+["Semoule cuite","portion (180 g)",180,130,4.5,26,0.6,1.5,"couscous"],
+["Quinoa cuit","portion (180 g)",180,125,4.5,21,2,2.8,""],
+["Pommes de terre à l'eau","portion (250 g)",250,80,2,17,0.1,2,"patate vapeur"],
+["Purée","portion (250 g)",250,105,2,14,4.5,1.5,""],
+["Frites","portion (150 g)",150,290,3.5,37,14,3.5,"friterie"],
+["Patate douce cuite","portion (200 g)",200,86,1.6,19,0.1,3,""],
+["Lentilles cuites","portion (180 g)",180,115,8.5,16,0.5,6,""],
+["Pois chiches cuits","portion (150 g)",150,135,7.5,18,2.3,7,""],
+["Haricots rouges","portion (130 g)",130,110,7.5,15,0.6,7,""],
+["Légumes cuits","portion (200 g)",200,32,1.8,4,0.3,2.7,"brocoli haricots verts courgette"],
+["Carottes","portion (100 g)",100,38,0.7,7,0.3,2.8,""],
+["Salade verte","bol (60 g)",60,15,1.3,1.5,0.2,1.5,""],
+["Tomate","pièce",120,19,0.9,3,0.3,1.2,""],
+["Avocat","demi (80 g)",80,185,2,2,18,5,""],
+["Champignons","portion (100 g)",100,25,2.5,2,0.3,1.5,""],
+["Soupe de légumes","bol (300 ml)",300,35,1,5,1,1.2,"potage"],
+["Huile d'olive","cuillère à soupe (10 g)",10,900,0,0,100,0,""],
+["Vinaigrette","cuillère à soupe (15 g)",15,450,0.5,4,48,0,""],
+["Mayonnaise","cuillère à soupe (15 g)",15,700,1,2,76,0,"mayo"],
+["Ketchup","cuillère à soupe (15 g)",15,105,1.2,24,0.2,0.8,""],
+["Crème fraîche","cuillère à soupe (20 g)",20,300,2.3,3,31,0,""],
+["Banane","pièce",120,89,1.1,20,0.3,2.6,""],
+["Pomme","pièce",150,54,0.3,12,0.2,2.4,""],
+["Poire","pièce",150,57,0.4,12,0.2,3,""],
+["Orange","pièce",150,47,0.9,9,0.2,2.3,""],
+["Clémentine","pièce",70,47,0.8,10,0.2,1.7,"mandarine"],
+["Kiwi","pièce",75,60,1,11,0.6,2.5,""],
+["Raisin","grappe (120 g)",120,70,0.6,16,0.2,1,""],
+["Fraises","bol (150 g)",150,35,0.7,6,0.3,2.5,""],
+["Myrtilles","poignée (60 g)",60,57,0.7,11,0.3,2.4,""],
+["Mangue","demi (150 g)",150,65,0.7,14,0.4,1.7,""],
+["Ananas","tranche (100 g)",100,52,0.4,11,0.2,1.3,""],
+["Compote sans sucre","pot (100 g)",100,52,0.3,12,0.2,1.5,""],
+["Dattes","pièce",8,285,2,67,0.3,7,""],
+["Noix","poignée (30 g)",30,680,15,7,65,6.7,""],
+["Amandes","poignée (30 g)",30,620,22,8,52,12,""],
+["Noix de cajou","poignée (30 g)",30,590,19,27,46,4,""],
+["Cacahuètes salées","poignée (30 g)",30,610,26,12,50,8,""],
+["Chips","bol (30 g)",30,540,6,51,34,4.5,"apero"],
+["Biscuits apéritif","poignée (30 g)",30,490,10,62,22,3,"apero crackers tuc"],
+["Olives","10 pièces (40 g)",40,150,1,1,15.5,3,"apero"],
+["Houmous","2 cuillères à soupe (40 g)",40,290,7,11,23,5,"apero"],
+["Chocolat noir 70 %","2 carrés (20 g)",20,580,8,33,43,11,""],
+["Chocolat au lait","2 carrés (20 g)",20,545,7.5,56,32,2,""],
+["Praline","pièce",13,530,6,50,34,3,"chocolat ballotin"],
+["Barre chocolatée","pièce (50 g)",50,480,8,60,23,1.5,"snickers mars twix"],
+["Barre protéinée","pièce (50 g)",50,370,38,32,12,6,""],
+["Speculoos","pièce",8,475,5,73,18,1.5,"biscuit"],
+["Biscuit sec","pièce",10,460,7,72,16,2.5,"petit beurre"],
+["Cookie","pièce (50 g)",50,480,5.5,62,23,2.5,""],
+["Bonbons","poignée (30 g)",30,345,5,80,0.2,0,"haribo"],
+["Glace","boule (50 g)",50,205,3.5,25,10,0.5,"creme glacee"],
+["Tarte aux pommes","part (120 g)",120,250,2.7,36,10.5,1.8,""],
+["Tarte au sucre","part (100 g)",100,390,5,55,17,1,""],
+["Gâteau au chocolat","part (90 g)",90,400,5.5,47,21,2.5,"fondant brownie"],
+["Bûche de Noël","part (100 g)",100,350,4.5,42,18,1.5,"buche"],
+["Cougnou","tranche",60,330,8,50,10.5,2,"cougnolle"],
+["Whey","dose (30 g)",30,400,80,7,6,0,"shaker proteine"],
+["Pizza margherita","pièce (350 g)",350,235,10,31,8,2,""],
+["Pizza jambon-fromage","pièce (400 g)",400,245,11,29,9,2,""],
+["Lasagnes bolognaise","portion (350 g)",350,140,7.5,13,6.5,1.2,"lasagne"],
+["Spaghetti bolognaise","assiette (400 g)",400,130,7,17,3.5,1.5,"pates bolo"],
+["Pâtes carbonara","assiette (350 g)",350,190,7.5,22,8,1.2,""],
+["Vol-au-vent","portion (300 g)",300,170,11,9,10,0.5,"videe"],
+["Carbonnade flamande","portion (300 g)",300,140,14,6,6,0.6,"stoofvlees"],
+["Chicon au gratin","portion (350 g)",350,110,6.5,5,7,1,""],
+["Stoemp","portion (250 g)",250,100,2.3,12,4.5,2,""],
+["Quiche lorraine","part (150 g)",150,290,10,20,19,1,""],
+["Croque-monsieur","pièce (150 g)",150,260,14,22,13,1.5,""],
+["Tomates farcies","pièce (180 g)",180,125,7.5,5,8,1,""],
+["Couscous poulet","assiette (450 g)",450,125,8,14,4,2,""],
+["Curry de poulet et riz","assiette (400 g)",400,140,9,16,4.5,1,""],
+["Wok de poulet et nouilles","assiette (400 g)",400,130,8,16,3.5,1.5,""],
+["Salade César","assiette (300 g)",300,165,11,6,11,1.2,"cesar"],
+["Hamburger","pièce (200 g)",200,255,13,24,12,1.5,"burger"],
+["Cheeseburger","pièce (120 g)",120,260,13,26,11.5,1.5,"burger"],
+["Durum","pièce (350 g)",350,215,11,20,10,1.5,"kebab pita dürüm"],
+["Sandwich jambon-fromage","pièce (200 g)",200,250,12,29,9.5,2,"dagobert club"],
+["Sandwich poulet-crudités","pièce (220 g)",220,210,11,25,7,2,"poulet curry"],
+["Sandwich américain","pièce (200 g)",200,260,10,29,11.5,2,""],
+["Fricadelle","pièce (85 g)",85,270,12,12,19,1,"frikandel"],
+["Café noir","tasse",150,2,0.1,0.3,0,0,"espresso"],
+["Café au lait","tasse (200 ml)",200,25,1.7,2.5,0.9,0,""],
+["Cappuccino","tasse (200 ml)",200,40,2.2,3.5,1.9,0,"latte"],
+["Thé","tasse",200,1,0,0.2,0,0,""],
+["Sucre","morceau",5,400,0,100,0,0,""],
+["Lait demi-écrémé","verre (200 ml)",200,46,3.3,4.8,1.6,0,""],
+["Chocolat chaud","tasse (250 ml)",250,75,3.3,10.5,2.2,0.5,"cacao"],
+["Jus d'orange","verre (200 ml)",200,44,0.7,9.5,0.1,0.3,""],
+["Coca-Cola","canette (330 ml)",330,42,0,10.6,0,0,"soda cola"],
+["Coca-Cola Zero","canette (330 ml)",330,0.3,0,0,0,0,"soda cola light"],
+["Bière blonde","verre (250 ml)",250,42,0.4,3.2,0,0,"pils jupiler stella biere"],
+["Bière spéciale","bouteille (330 ml)",330,65,0.6,4.5,0,0,"trappiste duvel chimay leffe biere"],
+["Vin rouge","verre (150 ml)",150,83,0.1,0.5,0,0,""],
+["Vin blanc","verre (150 ml)",150,80,0.1,1.5,0,0,""],
+["Champagne","coupe (120 ml)",120,80,0.1,1.5,0,0,"cava mousseux"],
+["Apéritif anisé ou spiritueux","dose (40 ml)",40,240,0,0,0,0,"whisky gin rhum vodka pastis"]
+];
+
 /* ===================== DONNÉES ===================== */
 const KEY="recompo-v1";
 const PLAN2={1:"A",2:"padel",3:"crossfit",4:"C",5:"crossfit",6:"rest",0:"ABS"};
@@ -357,7 +525,7 @@ function rToday(){
     <div><b>${st.total}</b><span>séances au total</span></div></div></div>
   <div class="card"><h2>État des lieux du jour</h2>
     ${macroTable(t)}
-    <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Voir le menu du jour</button></div>
+    <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Ajouter un aliment / voir le menu</button></div>
   <div class="card"><h2>Pesée du matin</h2>
     <div class="row"><input id="qw" type="number" inputmode="decimal" step="0.1" placeholder="kg, à jeun, après les toilettes" value="${wt??""}"><button class="btn small" onclick="saveW('qw','weight')">OK</button></div>
     ${sunday?`<label class="f">Tour de taille au nombril (le dimanche)</label><div class="row"><input id="qwa" type="number" inputmode="decimal" step="0.5" placeholder="cm" value="${db.waist[t]??""}"><button class="btn small" onclick="saveW('qwa','waist')">OK</button></div>`:""}
@@ -496,6 +664,64 @@ function macroTable(d){const T=dayTotals(d),g=targets(d),L=Math.round(g.k*.28/9)
   const row=(n,v,t,u,min)=>{const r=Math.round(t-v),pc=Math.round(v/t*100),over=!min&&v>t*1.05;
     return`<tr><th>${n}</th><td>${Math.round(v)}</td><td>${min?"≥ ":""}${t}</td><td class="${over?"ov":r<=0?"okk":""}">${r>0?r+u:min||r===0||!over?"✓":"+"+(-r)+u}</td><td class="muted">${pc} %</td></tr>`};
   return`<table class="mac"><thead><tr><th></th><th>Mangé</th><th>Cible</th><th>Reste</th><th></th></tr></thead><tbody>${row("Calories",T.k,g.k,"")}${row("Protéines (g)",T.p,g.p," g",1)}${row("Glucides (g)",T.c,C," g")}${row("Lipides (g)",T.l,L," g")}${row("Fibres (g)",T.f,30," g",1)}</tbody></table>${T.miss?`<div class="tip warn">${T.miss} aliment${T.miss>1?"s":""} sans glucides ni lipides renseignés : ces lignes sont sous-estimées.</div>`:""}`}
+/* ===================== RECHERCHE D'ALIMENT ===================== */
+const KEYK="recompo-apikey";
+const getKey=()=>{try{return localStorage.getItem(KEYK)||""}catch(e){return""}};
+const STOP=new Set(["de","du","des","d","la","le","les","l","a","au","aux","et","en","avec"]);
+const norm=t=>String(t).toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9%]+/g," ").trim();
+const words=t=>norm(t).split(" ").filter(w=>w&&!STOP.has(w)).map(w=>w.length>3?w.replace(/[sx]$/,""):w);
+/* « 2 croissants », « un pain au chocolat », « 150 g de riz » → quantité + nom */
+function parseQ(t){
+  t=t.trim();let m=t.match(/^(\d+(?:[.,]\d+)?)\s*(?:g|gr|grammes?|ml)\b\s*(?:de\s+|d['’])?(.*)$/i);if(m)return{g:num(m[1]),q:m[2]};
+  m=t.match(/^(\d+(?:[.,]\d+)?)\s+(.*)$/);if(m)return{n:num(m[1]),q:m[2]};
+  m=t.match(/^(une?|deux|trois|quatre|demi|½)\s+(.*)$/i);if(m)return{n:{un:1,une:1,deux:2,trois:3,quatre:4,demi:.5,"½":.5}[m[1].toLowerCase()],q:m[2]};
+  return{q:t}}
+let sel=null,aiRes=null,sq="",aiBusy=false;
+function searchFood(q){
+  const W=words(q);if(!W.length)return[];const out=[];
+  BASE.forEach((b,i)=>{const n=words(b[0]),all=[...n,...words(b[8])];
+    if(W.every(w=>all.some(x=>x.startsWith(w)))){let sc=W.every(w=>n.some(x=>x.startsWith(w)))?0:10;if(!n[0].startsWith(W[0]))sc+=3;out.push({sc:sc+n.length*.1,i})}});
+  return out.sort((a,b)=>a.sc-b.sc).slice(0,8)}
+function searchCard(){return`<div class="card list"><h2>Ajouter un aliment</h2><input id="fs" type="search" autocomplete="off" autocapitalize="off" enterkeyhint="search" style="width:100%" placeholder="ex. pain au chocolat, 2 œufs, 150 g riz cuit" value="${h(sq)}" oninput="sq=this.value;sel=null;aiRes=null;drawSearch()"><div id="fr" style="margin-top:8px"></div></div>`}
+function drawSearch(){
+  const el=$("#fr");if(!el)return;if(!sq.trim()){el.innerHTML="";return}
+  if(sel){el.innerHTML=selCard();return}
+  if(aiRes){el.innerHTML=aiCard();return}
+  const P=parseQ(sq),R=searchFood(P.q),W=words(P.q),mine=W.length?db.custom.map((x,i)=>({x,i})).filter(o=>W.every(w=>words(o.x.n).some(y=>y.startsWith(w)))).slice(0,3):[];
+  el.innerHTML=mine.map(o=>`<button class="item" onclick="pickMine(${o.i})"><span>⭐ ${h(o.x.n)}</span><small>${o.x.p} g · ${o.x.k} kcal</small></button>`).join("")+
+    R.map(r=>{const b=BASE[r.i];return`<button class="item" onclick="pickFood(${r.i})"><span>${h(b[0])}<br><small>1 ${h(b[1])}${/\d/.test(b[1])?"":" ("+b[2]+" g)"}</small></span><small style="white-space:nowrap">${Math.round(b[4]*b[2]/100)} g · ${Math.round(b[3]*b[2]/100)} kcal</small></button>`}).join("")+
+    (R.length||mine.length?"":`<div class="muted small" style="margin:4px 0 8px">Pas dans la base d'aliments.</div>`)+
+    (getKey()?`<button class="btn sec small" ${aiBusy?"disabled":""} onclick="askAI()">${aiBusy?"Estimation en cours…":"✨ Estimer « "+h(sq.trim())+" » avec l'IA"}</button>`:R.length||mine.length?"":`<div class="muted small">Essaie un mot plus simple, ou ajoute ta clé Claude dans ⚙️ Réglages pour estimer n'importe quel plat. Tu peux aussi le noter à la main en bas de page.</div>`);
+}
+function pickMine(i){const x=db.custom[i];sq="";addFood({...x})}
+function pickFood(i){const P=parseQ(sq),b=BASE[i];sel={i,g:P.g||Math.round(b[2]*(P.n||1))};const a=document.activeElement;if(a)a.blur();drawSearch()}
+function selMac(){const b=BASE[sel.i],m=v=>Math.round(v*sel.g/100);return{k:m(b[3]),p:m(b[4]),c:m(b[5]),l:m(b[6]),f:m(b[7])}}
+function macLine(x){return`<b>${x.k} kcal</b> · Protéines ${x.p} g · Glucides ${x.c} g · Lipides ${x.l} g · Fibres ${x.f} g`}
+function selCard(){const b=BASE[sel.i];
+  return`<b>${h(b[0])}</b><div class="muted small">1 ${h(b[1])} = ${b[2]} g</div>
+    <div class="row" style="margin-top:8px">${[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]].map(([n,t])=>`<button class="btn small ${Math.round(b[2]*n)===sel.g?"":"sec"}" style="flex:1" onclick="sel.g=Math.round(BASE[sel.i][2]*${n});drawSearch()">${t}</button>`).join("")}</div>
+    <label class="f">Ou le poids en grammes</label><input type="number" inputmode="numeric" min="1" value="${sel.g}" style="width:100%" oninput="const v=num(this.value);if(v>0){sel.g=v;$('#sm').innerHTML=macLine(selMac())}">
+    <div class="small" id="sm" style="margin:10px 0">${macLine(selMac())}</div>
+    <div class="row"><button class="btn sec" style="flex:1" onclick="sel=null;drawSearch()">Retour</button><button class="btn" style="flex:2" onclick="addSel()">Ajouter</button></div>`}
+function addSel(){const b=BASE[sel.i],n=sel.g/b[2],pre=n===1?"":[.5,1.5,2,3].includes(n)?String(n).replace(".",",")+" × ":"";const x={n:pre+b[0]+(pre||n===1?"":" ("+sel.g+" g)"),...selMac()};sel=null;sq="";addFood(x)}
+async function askAI(){
+  const text=sq.trim(),key=getKey();if(!key||!text||aiBusy)return;aiBusy=true;drawSearch();let err="";
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:4000,messages:[{role:"user",content:"Estime les valeurs nutritionnelles de ce qu'une personne en Belgique a mangé. Si la quantité manque, prends une portion habituelle. Texte : "+JSON.stringify(text)+"\nRéponds uniquement avec un tableau JSON, un objet par aliment : [{\"n\":\"nom court avec quantité\",\"g\":grammes,\"k\":kcal,\"p\":protéines g,\"c\":glucides g,\"l\":lipides g,\"f\":fibres g}]. Valeurs totales pour la quantité mangée, en nombres. Tableau vide si ce n'est pas de la nourriture."}]})});
+    if(r.status===401)err="Clé refusée : vérifie-la dans ⚙️ Réglages.";
+    else if(r.status===429||r.status===529)err="Service occupé, réessaie dans une minute.";
+    else if(!r.ok){const j=await r.json().catch(()=>null);err="Erreur "+r.status+(j&&j.error&&j.error.message?" : "+j.error.message:"")}
+    else{const j=await r.json(),t=j.content.filter(x=>x.type==="text").map(x=>x.text).join("");
+      const A=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1)).map(x=>{const o={n:String(x.n||text).slice(0,80)};["k","p","c","l","f"].forEach(z=>{const v=Number(x[z]);o[z]=isFinite(v)&&v>=0?Math.round(v):0});return o});
+      if(!A.length)err="Aucun aliment reconnu dans ce texte.";else if(sq.trim()===text)aiRes=A}
+  }catch(e){err=navigator.onLine===false?"Pas de réseau.":"L'estimation n'a pas fonctionné, réessaie."}
+  aiBusy=false;drawSearch();if(err&&$("#fr"))$("#fr").insertAdjacentHTML("beforeend",`<div class="tip warn">${h(err)}</div>`)}
+function aiCard(){return`<div class="muted small">Estimation de l'IA, à vérifier :</div>${aiRes.map(x=>`<div class="small" style="margin:8px 0"><b>${h(x.n)}</b><br>${macLine(x)}</div>`).join("")}<div class="row"><button class="btn sec" style="flex:1" onclick="aiRes=null;drawSearch()">Retour</button><button class="btn" style="flex:2" onclick="addAI()">Ajouter</button></div>`}
+function addAI(){const A=aiRes;aiRes=null;sq="";A.slice(0,-1).forEach(x=>(db.food[fDate]=db.food[fDate]||[]).push(x));addFood(A[A.length-1])}
+function saveKey(){const v=$("#apik").value.trim();if(!v.startsWith("sk-ant-")){toast("La clé commence par sk-ant-");return}try{localStorage.setItem(KEYK,v)}catch(e){}toast("Clé enregistrée");rSettings()}
+function delKey(){try{localStorage.removeItem(KEYK)}catch(e){}rSettings()}
+
 function menuOf(d){const m=MENU[parse(d).getDay()];return targets(d).k===db.settings.kActive?[...m,MENU_ACTIVE]:m}
 function addMenu(i){const x=menuOf(fDate)[i];addFood({n:x.n,p:x.p,k:x.k,c:x.c,l:x.l,f:x.f})}
 function menuCard(){const m=menuOf(fDate),L=db.food[fDate]||[];
@@ -507,15 +733,17 @@ function rFood(){
   $("#app").innerHTML=`<div class="card"><div class="row"><button class="btn sec small" onclick="fNav(-1)">‹</button><b style="flex:1;text-align:center">${fmt(fDate)}</b><button class="btn sec small" onclick="fNav(1)">›</button></div>
     <div class="muted small" style="margin:12px 0 4px">${tg.k===db.settings.kActive?"Jour actif":"Jour de repos"}</div>${macroTable(fDate)}
     ${tot.p<tg.p&&fDate===today()&&new Date().getHours()>=17?`<div class="tip warn">Il te manque ${Math.round(tg.p-tot.p)} g de protéines : un skyr ou une whey ce soir.</div>`:""}</div>
+    ${searchCard()}
     ${menuCard()}
     <div class="card"><h2>Mangé ${fDate===today()?"aujourd'hui":"ce jour-là"}</h2>${L.length?L.map(macros).map((x,i)=>`<div class="food"><div><div>${h(x.n)}</div><div class="muted small">${x.k} kcal · P ${x.p} · G ${x.c??"?"} · L ${x.l??"?"}</div></div><button onclick="delFood(${i})">✕</button></div>`).join(""):`<div class="muted small">Rien pour l'instant. Touche un aliment ci-dessous pour l'ajouter.</div>`}</div>
     ${groups.map(g=>`<div class="card list"><h2>${h(g.g)}</h2>${g.items.map((x,i)=>`<button class="item" onclick='addFood(${JSON.stringify({n:x.n,p:x.p,k:x.k,c:x.c,l:x.l,f:x.f}).replace(/'/g,"&#39;")})'><span>${h(x.n)}${x.d?`<br><small>${h(x.d)}</small>`:""}</span><small>${x.p} g · ${x.k} kcal</small></button>`).join("")}</div>`).join("")}
-    <div class="card"><h2>Ajouter un autre aliment</h2>
+    <div class="card"><h2>Noter un aliment à la main</h2>
       <label class="f">Nom</label><input id="cn" style="width:100%" placeholder="ex. sandwich jambon-fromage">
       <div class="row"><div style="flex:1"><label class="f">Protéines (g)</label><input id="cp" type="number" inputmode="decimal" style="width:100%"></div><div style="flex:1"><label class="f">Calories (kcal)</label><input id="ck" type="number" inputmode="numeric" style="width:100%"></div></div>
       <div class="row"><div style="flex:1"><label class="f">Glucides (g)</label><input id="cc" type="number" inputmode="decimal" style="width:100%"></div><div style="flex:1"><label class="f">Lipides (g)</label><input id="cl" type="number" inputmode="decimal" style="width:100%"></div><div style="flex:1"><label class="f">Fibres (g)</label><input id="cf" type="number" inputmode="decimal" style="width:100%"></div></div>
       <label class="check" style="border:0"><input type="checkbox" id="cs"><span class="small">Garder dans « Mes aliments »</span></label>
       <button class="btn" onclick="addCustom()">Ajouter</button></div>`;
+  drawSearch();
 }
 function addFood(x){(db.food[fDate]=db.food[fDate]||[]).push(x);save();toast(x.n+" ajouté");const y=window.scrollY;rFood();window.scrollTo(0,y)}
 function delFood(i){db.food[fDate].splice(i,1);save();rFood()}
@@ -565,10 +793,13 @@ function rSettings(){
       <label class="f">Protéines par jour (g)</label><input type="number" value="${S.protein}" style="width:100%" onchange="db.settings.protein=+this.value;save()">
       <label class="f">Calories jour de repos</label><input type="number" value="${S.kRest}" style="width:100%" onchange="db.settings.kRest=+this.value;save()">
       <label class="f">Calories jour actif</label><input type="number" value="${S.kActive}" style="width:100%" onchange="db.settings.kActive=+this.value;save()"></div>
+    <div class="card"><h2>Estimation par IA (facultatif)</h2><div class="muted small">Pour les aliments absents de la base. Colle ta clé Claude (sk-ant-…), par exemple celle de Budget Famille. Elle reste dans ce téléphone et n'est pas incluse dans l'export. Le texte de l'aliment est envoyé à Anthropic pour l'estimation, facturée sur ton compte API.</div>
+      <input id="apik" type="password" autocomplete="off" placeholder="${getKey()?"✓ clé enregistrée":"sk-ant-…"}" style="width:100%;margin-top:8px">
+      <div class="row" style="margin-top:8px"><button class="btn small" onclick="saveKey()">Enregistrer la clé</button>${getKey()?`<button class="btn sec small" onclick="delKey()">Supprimer</button>`:""}</div></div>
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 6</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 7</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}

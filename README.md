@@ -18,7 +18,7 @@ Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
   - douleur au-dessus de 3/10 la fois précédente : charge réduite.
   En fin de séance, tu notes la douleur à l'épaule et à la hanche. En semaine 8 (décharge), le nombre de séries est divisé par deux.
 - **Calendrier** : chaque jour en vert (fait) ou en rouge (manqué), le taux de régularité du mois. Touche un jour pour voir la séance ou marquer le hockey, le HIIT ou la course comme faits.
-- **Nutrition** : menu différent chaque jour de la semaine (quantités crues, sans poisson), tableau du jour (calories, protéines, glucides, lipides, fibres : mangé, cible, reste), repas types et aliments à ajouter d'une touche, aliments personnels.
+- **Nutrition** : recherche dans une base de 164 aliments avec macros automatiques, estimation par IA facultative (clé Claude dans Réglages), menu différent chaque jour de la semaine (quantités crues, sans poisson), tableau du jour (calories, protéines, glucides, lipides, fibres : mangé, cible, reste), repas types et aliments à ajouter d'une touche, aliments personnels.
 - **Mesures** : poids moyen sur 7 jours, courbes par semaine, tour de taille, conseil d'ajustement.
 - **Réglages** (roue dentée en haut à droite) : semaine type, date de début, cibles, export et restauration des données.
 
