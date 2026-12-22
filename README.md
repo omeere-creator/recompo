@@ -60,3 +60,7 @@ Cible du jour = calories d'un jour sans sport + supplément de l'activité (Rég
 ## Import Santé
 
 Le raccourci iPhone « Recompo Santé » copie poids, masse grasse, calories actives, exercice et pas. Dans Aujourd'hui → Santé, montre et balance : Lancer, puis Coller. Le guide de création est dans la même carte.
+
+## Activités et balance
+
+Calendrier → Mes activités : tableau sur 7 jours, 4 ou 12 semaines. Mesures → Ma balance : mesures, lecture automatique et explication par IA (clé Claude dans Réglages).
