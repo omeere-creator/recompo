@@ -56,3 +56,7 @@ Dans le dépôt, **Add file → Upload files**, dépose le nouvel `index.html`, 
 ## Cibles et conseils
 
 Cible du jour = calories d'un jour sans sport + supplément de l'activité (Réglages → Cibles nutrition). L'activité du jour se change en haut de Nutrition. « Que manger maintenant » répartit ce qu'il reste entre les repas non notés et calcule les quantités.
+
+## Import Santé
+
+Le raccourci iPhone « Recompo Santé » copie poids, masse grasse, calories actives, exercice et pas. Dans Aujourd'hui → Santé, montre et balance : Lancer, puis Coller. Le guide de création est dans la même carte.

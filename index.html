@@ -413,7 +413,7 @@ const BASE=[
 const KEY="recompo-v1";
 const PLAN2={1:"A",2:"padel",3:"crossfit",4:"C",5:"crossfit",6:"rest",0:"ABS"};
 const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140},
-  workouts:{},acts:{},dayPlan:{},water:{},food:{},weight:{},waist:{},custom:[]};
+  workouts:{},acts:{},dayPlan:{},water:{},health:{},fat:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}if(!d.settings.extra){if(o.settings.kRest===2000)o.settings.kRest=1900}o.settings.extra={...EXTRA,...(d.settings.extra||{})};return o}}catch(e){}return structuredClone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Erreur d'enregistrement")}}
@@ -526,9 +526,10 @@ function rToday(){
     <div><b>${st.streak}</b><span>semaine${st.streak>1?"s":""} complète${st.streak>1?"s":""} d'affilée</span></div>
     <div><b>${st.total}</b><span>séances au total</span></div></div></div>
   <div class="card"><h2>État des lieux du jour</h2>
-    <div class="muted small" style="margin-bottom:4px">${targets(t).x?`${db.settings.kRest} kcal + ${targets(t).x} pour l'activité du jour`:"Jour sans sport : moins de calories et de glucides"}</div>${macroTable(t)}
+    <div class="muted small" style="margin-bottom:4px">${targets(t).x?`${db.settings.kRest} kcal + ${targets(t).x} ${targets(t).src==="watch"?"mesurées par ta montre":"pour l'activité du jour"}`:"Jour sans sport : moins de calories et de glucides"}</div>${macroTable(t)}
     <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Ajouter un aliment</button></div>
   ${nextMeal(t)}
+  ${healthCard()}
   <div class="card"><h2>Pesée du matin</h2>
     <div class="row"><input id="qw" type="number" inputmode="decimal" step="0.1" placeholder="kg, à jeun, après les toilettes" value="${wt??""}"><button class="btn small" onclick="saveW('qw','weight')">OK</button></div>
     ${sunday?`<label class="f">Tour de taille au nombril (le dimanche)</label><div class="row"><input id="qwa" type="number" inputmode="decimal" step="0.5" placeholder="cm" value="${db.waist[t]??""}"><button class="btn small" onclick="saveW('qwa','waist')">OK</button></div>`:""}
@@ -661,14 +662,90 @@ function calNav(n){const[y,m]=calMonth.split("-").map(Number);const d=new Date(y
 /* ===================== NUTRITION ===================== */
 /* activités comptées : la prévue, plus celles faites (une séance de muscu faite remplace celle prévue) */
 function dayActs(d){const S=new Set(),w=db.workouts[d],p=planOf(d);if(w&&w.done)S.add(w.s);if(db.acts[d])S.add(db.acts[d]);if(p!=="rest"&&!(ACT[p].train&&w&&w.done))S.add(p);return[...S]}
-function targets(d){const S=db.settings,A=dayActs(d),x=Math.min(700,A.reduce((a,k)=>a+(S.extra[k]||0),0)),k=S.kRest+x,p=S.protein;
+/* ===================== SANTÉ / MONTRE =====================
+ Dépense active de la montre, réduite de 20 %. On retire l'activité courante d'un jour sans sport
+ (médiane de tes jours sans sport, 350 kcal tant qu'il y en a moins de 3) : le reste est le supplément du jour. */
+const WATCH=.8;
+function baseActive(){const v=Object.keys(db.health).filter(d=>db.health[d].k!=null&&db.health[d].h>=20&&!dayActs(d).length&&(db.health[d].min||0)<20).map(d=>db.health[d].k*WATCH).sort((a,b)=>a-b);return v.length<3?350:Math.min(600,Math.max(150,v[v.length>>1]))}
+function doneAct(d,a){const w=db.workouts[d];return db.acts[d]===a||!!(w&&w.done&&w.s===a)}
+function extraOf(d,A){
+  const est=Math.min(700,A.reduce((a,k)=>a+(db.settings.extra[k]||0),0)),H=db.health[d];
+  if(!H||H.k==null)return{x:est,src:"est"};
+  const pend=A.some(a=>!doneAct(d,a));if(pend&&d>=today())return{x:est,src:"wait"}; // l'activité prévue n'a pas encore eu lieu
+  if(A.length&&(H.min||0)<15)return{x:est,src:"nowatch"}; // montre pas portée pendant l'effort
+  const frac=Math.min(1,Math.max(.05,(H.h-7)/15));let x=Math.round((H.k*WATCH-baseActive()*frac)/10)*10;
+  x=Math.max(0,Math.min(800,x));if(!A.length&&x<100)x=0;return{x,src:"watch"}}
+const MOIS=["janv","fevr","mars","avr","mai","juin","juil","aout","sept","oct","nov","dec"];
+function parseDay(t){t=norm(t);let m=t.match(/^(\d{4}) (\d{1,2}) (\d{1,2})/);if(m)return iso(new Date(+m[1],m[2]-1,+m[3]));
+  m=t.match(/^(\d{1,2}) (\d{1,2}) (\d{4}|\d{2})\b/);if(m)return iso(new Date(m[3].length===2?2000+ +m[3]:+m[3],m[2]-1,+m[1]));
+  m=t.match(/(\d{1,2})(?: ?er)? ([a-z]+) (\d{4})/);if(m){const i=MOIS.findIndex(x=>m[2].startsWith(x)||x.startsWith(m[2])&&m[2].length>2);if(i>=0)return iso(new Date(+m[3],i,+m[1]))}
+  return null}
+function parseNum(t,int){const m=String(t).replace(/[\u00a0\u202f\u2009]/g," ").match(/\d[\d .,]*/);if(!m)return NaN;let v=m[0].trim().replace(/ /g,"").replace(/[.,]+$/,"");
+  if(int)return parseInt(v.replace(/[.,]\d{1,2}$/,"").replace(/[.,]/g,""),10);
+  const i=Math.max(v.lastIndexOf(","),v.lastIndexOf("."));if(i>=0)v=v.slice(0,i).replace(/[.,]/g,"")+"."+v.slice(i+1);return parseFloat(v)}
+/* lit « cle=valeur » ; plusieurs lignes sous une clé sont additionnées (sauf poids et graisse) */
+function parseHealth(txt){
+  const B={};let k=null;String(txt).split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(poids|date|graisse|actives|exercice|pas|jour)\s*[=:]\s*(.*)$/i);if(m){k=m[1].toLowerCase();B[k]=[];if(m[2].trim())B[k].push(m[2])}else if(k&&l.trim())B[k].push(l)});
+  if(!Object.keys(B).length)return null;const o={d:today(),bad:[]};
+  if(B.jour&&B.jour[0]){const j=parseDay(B.jour[0]);if(j)o.d=j;else o.bad.push("jour")}
+  if(o.d>today())o.d=today();
+  const sum=(a,f)=>{const v=a.map(f).filter(x=>!isNaN(x));return v.length?v.reduce((x,y)=>x+y,0):NaN};
+  if(B.poids&&B.poids[0]){const v=parseNum(B.poids[0]);if(v>=40&&v<=150){o.w=Math.round(v*10)/10;o.wd=(B.date&&B.date[0]&&parseDay(B.date[0]))||null;if(o.wd>today())o.wd=null}else o.bad.push("poids")}
+  if(B.graisse&&B.graisse[0]){let v=parseNum(B.graisse[0]);if(v<1)v*=100;if(v>=3&&v<=60)o.fat=Math.round(v*10)/10;else o.bad.push("graisse")}
+  if(B.actives&&B.actives.length){let v=sum(B.actives,x=>parseNum(x)*(/kj/i.test(x)?.239:1));if(B.actives.length===1&&v<10&&/\d[.,]\d{3}\b/.test(B.actives[0]))v*=1000;if(v>=0&&v<6000)o.k=Math.round(v);else o.bad.push("actives")}
+  if(B.exercice&&B.exercice.length){const v=sum(B.exercice,x=>{const m=x.match(/(\d+)\s*h(?:\s*(\d+))?/i);return m?+m[1]*60+(+m[2]||0):parseNum(x)});if(v>=0&&v<900)o.min=Math.round(v);else o.bad.push("exercice")}
+  if(B.pas&&B.pas.length){const v=sum(B.pas,x=>parseNum(x,1));if(v>=0&&v<100000)o.steps=v;else o.bad.push("pas")}
+  return o}
+let imp=null,impErr="",impRaw="";
+async function pasteHealth(){impErr="";let t="";try{t=await navigator.clipboard.readText()}catch(e){impErr="Le collage automatique n'a pas marché. Appuie longuement dans la zone ci-dessous, touche Coller, puis Lire.";imp=null;impRaw=" ";return keepRender()}readHealth(t)}
+function readHealth(t){impRaw=t||" ";imp=parseHealth(t);impErr=imp?"":"Ce texte ne vient pas du raccourci Recompo Santé. Lance d'abord le raccourci, puis reviens coller.";keepRender()}
+function keepRender(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function saveHealth(){
+  const o=imp;if(!o)return;
+  if(o.w!=null){const wd=$("#iwd").value||o.d;if(wd<=today()){db.weight[wd]=o.w;if(o.fat!=null)db.fat[wd]=o.fat}}
+  if(o.k!=null||o.min!=null||o.steps!=null){const n=new Date(),old=db.health[o.d]||{},h=o.d===today()?n.getHours()+n.getMinutes()/60:Math.max(old.h||0,22);
+    db.health[o.d]={k:o.k??old.k??null,min:o.min??old.min??null,steps:o.steps??old.steps??null,h:Math.round(h*10)/10}}
+  if($("#iact")&&$("#iact").checked)db.acts[o.d]=planOf(o.d);
+  imp=null;impRaw="";impErr="";save();toast("Données de santé enregistrées");keepRender()}
+function healthCard(){
+  const t=today(),H=db.health[t],lw=Object.keys(db.weight).sort().pop(),nf=v=>Math.round(v).toLocaleString("fr-BE");
+  let x=`<div class="card"><h2>Santé, montre et balance</h2>`;
+  if(imp){const o=imp,p=planOf(o.d),r=(n,v)=>`<div class="row small" style="padding:4px 0"><span class="muted" style="flex:1">${n}</span><b>${v}</b></div>`;
+    x+=`<div class="small">Vérifie avant d'enregistrer (activité du ${fmt(o.d)}) :</div>`+
+      (o.w!=null?r("Poids",o.w.toLocaleString("fr-BE")+" kg"):"")+(o.fat!=null?r("Masse grasse",o.fat.toLocaleString("fr-BE")+" %"):"")+
+      (o.w!=null?`<label class="f">Date de cette pesée${o.wd?"":" (non reconnue, à vérifier)"}</label><input type="date" id="iwd" max="${t}" value="${o.wd||o.d}" style="width:100%;margin-bottom:6px">`:"")+
+      (o.k!=null?r("Calories actives",nf(o.k)+" → "+nf(o.k*WATCH)+" kcal (− 20 %)"):"")+(o.min!=null?r("Exercice",o.min+" min"):"")+(o.steps!=null?r("Pas",nf(o.steps)):"")+
+      (o.bad.length?`<div class="tip warn">Non compris : ${o.bad.join(", ")}. Envoie une capture de ce cadre à Claude.<br><code>${h(impRaw.slice(0,300))}</code></div>`:"")+
+      (p!=="rest"&&!ACT[p].train&&!isDone(o.d)?`<label class="check" style="border:0"><input type="checkbox" id="iact" ${(o.min||0)>=45?"checked":""}><span class="small">${ACT[p].e} ${h(ACT[p].n)} est fait</span></label>`:"")+
+      `<div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" onclick="imp=null;impRaw='';keepRender()">Annuler</button><button class="btn" style="flex:2" onclick="saveHealth()">Enregistrer</button></div>`;
+  }else{
+    x+=H?`<div class="stats"><div><b>${H.k!=null?nf(H.k*WATCH):"–"}</b><span>kcal actives (− 20 %)</span></div><div><b>${H.min??"–"}</b><span>min d'exercice</span></div><div><b>${H.steps!=null?nf(H.steps):"–"}</b><span>pas</span></div></div><div class="muted small" style="margin-top:6px">Importé à ${Math.floor(H.h)} h ${String(Math.round(H.h%1*60)).padStart(2,"0")}. ${({watch:"Ta cible suit la dépense mesurée.",wait:"Ta cible reste estimée jusqu'à ce que l'activité du jour soit marquée comme faite.",nowatch:"Peu d'exercice mesuré : ta cible reste estimée.",est:""})[targets(t).src]}</div>`:`<div class="muted small">Pas encore d'import aujourd'hui.</div>`;
+    x+=(lw?`<div class="muted small" style="margin-top:4px">Dernier poids : ${db.weight[lw].toLocaleString("fr-BE")} kg (${fmt(lw)})</div>`:"")+
+      (impErr?`<div class="tip warn">${impErr}</div>`:"")+(impRaw?`<textarea id="impt" rows="4" style="width:100%;margin-top:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:16px" placeholder="Colle ici"></textarea><button class="btn sec small" style="margin-top:6px" onclick="readHealth($('#impt').value)">Lire</button>`:"")+
+      `<div class="row" style="margin-top:10px"><a class="btn sec" style="flex:1;text-align:center;text-decoration:none;box-sizing:border-box" href="shortcuts://run-shortcut?name=Recompo%20Sant%C3%A9">1. Lancer</a><button class="btn" style="flex:1" onclick="pasteHealth()">2. Coller</button></div>
+      <details style="margin-top:10px"><summary class="small" style="color:var(--blue)">Créer le raccourci (une seule fois)</summary>${guideHTML()}</details>`}
+  return x+"</div>"}
+function guideHTML(){return`<ol class="cues small">
+  <li>Ouvre l'app <b>Raccourcis</b>, touche <b>+</b> en haut à droite. Touche le nom en haut, puis <b>Renommer</b> : <b>Recompo Santé</b>, avec l'accent et la majuscule.</li>
+  <li><b>Poids.</b> Cherche l'action <b>Rechercher des échantillons de santé</b> et ajoute-la. Type : <b>Poids</b>. Supprime le filtre de date s'il y en a un. Trier par : <b>Date de début</b>. Ordre : <b>le plus récent d'abord</b>. Active <b>Limite</b> : <b>1</b>. Unité : <b>kg</b>.</li>
+  <li><b>Masse grasse.</b> Ajoute la même action. Type : <b>Pourcentage de masse graisseuse</b> (ou « Masse grasse »). Mêmes réglages : tri par date de début, plus récent d'abord, limite 1.</li>
+  <li><b>Calories actives.</b> Même action. Type : <b>Énergie active</b>. Filtre : <b>Date de début</b> <b>est aujourd'hui</b>. Regrouper par : <b>Jour</b>. Unité : <b>kcal</b>. Pas de limite.</li>
+  <li><b>Exercice.</b> Même action. Type : <b>Minutes d'exercice</b>. Mêmes réglages que les calories actives.</li>
+  <li><b>Pas.</b> Même action. Type : <b>Nombre de pas</b> (ou « Pas »). Mêmes réglages que les calories actives.</li>
+  <li>Ajoute l'action <b>Texte</b> et colle ce modèle dedans : <button class="btn sec small" onclick="navigator.clipboard.writeText(TPL).then(()=>toast('Modèle copié'))">Copier le modèle</button><pre style="margin:6px 0">${TPL}</pre></li>
+  <li>Place le curseur juste après chaque signe =, touche <b>Sélectionner une variable</b> au-dessus du clavier, puis touche le résultat <b>Échantillons de santé</b> sous la bonne action : poids → action 1, date → action 1, graisse → 2, actives → 3, exercice → 4, pas → 5.</li>
+  <li>Touche chaque bulle insérée et choisis <b>Valeur</b>. Pour la bulle après <b>date=</b>, choisis <b>Date de début</b>. Après <b>jour=</b>, insère la variable <b>Date actuelle</b>.</li>
+  <li>Ajoute l'action <b>Copier dans le presse-papiers</b> : elle doit indiquer « Copier Texte ». Touche <b>OK</b>.</li>
+  <li>Lance-le une première fois et touche <b>Autoriser</b> à chaque demande d'accès à Santé.</li></ol>`}
+const TPL="poids=\ndate=\ngraisse=\nactives=\nexercice=\npas=\njour=";
+function targets(d){const S=db.settings,A=dayActs(d),E=extraOf(d,A),x=E.x,k=S.kRest+x,p=S.protein;
   const l=Math.round(k*(x>=250?.26:.33)/9),c=Math.max(50,Math.round((k-4*p-9*l-60)/4)); // 60 kcal = 30 g de fibres
-  return{p,k,l,c,x,A,w:S.water+Math.min(1250,A.reduce((a,q)=>a+(WATERX[q]||0),0))}}
+  return{p,k,l,c,x,A,src:E.src,w:S.water+Math.min(1250,A.reduce((a,q)=>a+(WATERX[q]||0),0))}}
 function waterOf(d){return(db.water[d]||0)+(db.food[d]||[]).reduce((a,x)=>a+(x.w||0),0)}
 function addWater(d,ml){db.water[d]=Math.max(0,(db.water[d]||0)+ml);if(!db.water[d])delete db.water[d];save();const y=window.scrollY;render();window.scrollTo(0,y)}
 function waterBtns(d){return`<div class="row" style="margin-top:8px;gap:6px"><span style="font-size:20px">💧</span>${[[250,"+ 25 cl"],[330,"+ 33 cl"],[500,"+ 50 cl"]].map(([m,t])=>`<button class="btn sec small" style="flex:1" onclick="addWater('${d}',${m})">${t}</button>`).join("")}<button class="btn sec small" onclick="addWater('${d}',-250)" ${db.water[d]?"":"disabled"} aria-label="Retirer 25 cl">− 25</button></div>`}
 function dayType(d){const t=targets(d);return`<label class="f">Activité du jour</label><select style="width:100%" onchange="setDayPlan('${d}',this.value)">${Object.keys(ACT).map(a=>`<option value="${a}" ${planOf(d)===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select>
-  <div class="muted small" style="margin:6px 0">${t.x?`Cible : ${db.settings.kRest} kcal + ${t.x} pour ${t.A.map(a=>h(ACT[a].n)).join(" et ")}.`:`Jour sans sport : cible à ${t.k} kcal, avec moins de glucides.`}</div>`}
+  <div class="muted small" style="margin:6px 0">${t.x?`Cible : ${db.settings.kRest} kcal + ${t.x} ${t.src==="watch"?"mesurées par ta montre":"pour "+t.A.map(a=>h(ACT[a].n)).join(" et ")}.`:`Jour sans sport : cible à ${t.k} kcal, avec moins de glucides.`}</div>`}
 /* Complète glucides (c), lipides (l), fibres (f) des repas notés avant leur ajout */
 let MAC=null;
 function macros(x){if(x.c!=null)return x;if(!MAC){MAC={};[...FOODS.flatMap(g=>g.items),...Object.values(MENU).flat(),MENU_ACTIVE,...OLD_FOOD].forEach(y=>MAC[y.n]=y)}const m=MAC[x.n];return m?{...x,c:m.c,l:m.l,f:m.f}:x}
@@ -891,6 +968,7 @@ function rBody(){
   $("#app").innerHTML=`<div class="card"><h2>Poids moyen sur 7 jours</h2><div class="big">${a?a.toFixed(1)+" kg":"–"}</div>${aPrev?`<div class="muted small">la semaine dernière : ${aPrev.toFixed(1)} kg</div>`:""}${adv}</div>
     <div class="card"><h2>Poids moyen par semaine</h2>${chart(wk)}</div>
     <div class="card"><h2>Tour de taille (cm)</h2>${chart(wa)}</div>
+    ${Object.keys(db.fat).length?`<div class="card"><h2>Masse grasse (balance, %)</h2>${chart(Object.keys(db.fat).sort().slice(-20).map(d=>[d,db.fat[d]]))}<div class="muted small" style="margin-top:6px">Une balance varie de plusieurs points selon l'hydratation et le repas : regarde la tendance sur 4 semaines, pas la valeur du jour.</div></div>`:""}
     <div class="card"><h2>Ajouter une mesure</h2>
       <label class="f">Date</label><input id="md" type="date" value="${t}" style="width:100%">
       <div class="row"><div style="flex:1"><label class="f">Poids (kg)</label><input id="mw" type="number" inputmode="decimal" step="0.1" style="width:100%"></div><div style="flex:1"><label class="f">Tour de taille (cm)</label><input id="mt" type="number" inputmode="decimal" step="0.5" style="width:100%"></div></div>
@@ -917,7 +995,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 9</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 10</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
