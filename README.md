@@ -50,6 +50,9 @@ Dans une séance, touche **📷 Photo de ma machine** sous un exercice et photog
 
 ## Sauvegarde
 
+Sauvegarde automatique : une fois par jour, à l'ouverture, Recompo copie toutes tes données dans le fichier `recompo-sauvegarde.json` du dépôt privé de synchronisation. L'historique du dépôt garde chaque version. Le jeton doit avoir la permission **Contents : Read and write**. Réglages → Sauvegarde → **Restaurer depuis GitHub** recharge la dernière copie, par exemple sur un nouveau téléphone.
+
+
 Réglages → **Exporter mes données** crée un fichier `recompo-AAAA-MM-JJ.json` à enregistrer dans Fichiers ou iCloud Drive. **Restaurer une sauvegarde** le recharge, par exemple sur un nouveau téléphone. Fais un export toutes les 2 à 4 semaines.
 
 ## Mettre à jour l'app

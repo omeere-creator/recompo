@@ -972,6 +972,49 @@ function saveSync(){const repo=$("#gr").value.trim().replace(/^https:\/\/github\
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast("Dépôt attendu : pseudo/nom");return}if(!k&&!old){toast("Colle le jeton");return}
   try{localStorage.setItem(KEYG,JSON.stringify({repo,token:k||old.token}))}catch(e){}toast("Enregistré");autoSync(true).then(()=>rSettings())}
 function delSync(){try{localStorage.removeItem(KEYG)}catch(e){}syncErr="";rSettings()}
+/* ===================== SAUVEGARDE AUTOMATIQUE =====================
+ Une fois par jour, copie toutes les données dans recompo-sauvegarde.json du dépôt privé de synchronisation.
+ L'historique Git du dépôt garde chaque version. Le jeton doit avoir le droit « Contents : Read and write ». */
+const KEYB="recompo-backup",BFILE="recompo-sauvegarde.json";
+function bkState(){try{return JSON.parse(localStorage.getItem(KEYB)||"{}")}catch(e){return{}}}
+function bkSet(o){try{localStorage.setItem(KEYB,JSON.stringify({...bkState(),...o}))}catch(e){}}
+const bkEmpty=()=>!Object.keys(db.workouts).length&&!Object.keys(db.food).length&&!Object.keys(db.weight).length;
+const bkUrl=C=>"https://api.github.com/repos/"+C.repo+"/contents/"+BFILE;
+const b64=str=>{const u=new TextEncoder().encode(str);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+async function autoBackup(force){
+  const C=syncCfg();if(!C)return;const st=bkState(),t=today();
+  if(!force&&st.d===t)return;
+  if(bkEmpty()){if(force)toast("Rien à sauvegarder : l'app est vide. Restaure plutôt ta sauvegarde.");return}
+  let err="";
+  try{
+    const H={authorization:"Bearer "+C.token,accept:"application/vnd.github+json"};
+    const g=await fetch(bkUrl(C),{cache:"no-store",headers:H});
+    let sha;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g.status;
+    const r=await fetch(bkUrl(C),{method:"PUT",headers:{...H,"content-type":"application/json"},body:JSON.stringify({message:"Sauvegarde Recompo "+t,content:b64(JSON.stringify(db)),...(sha?{sha}:{})})});
+    if(r.status===401)err="Jeton GitHub refusé ou expiré.";
+    else if(r.status===403||r.status===404)err="Le jeton n'a pas le droit d'écrire dans le dépôt. Sur github.com : Settings → Developer settings → Fine-grained tokens → ton jeton → Repository permissions → Contents : Read and write, puis Update.";
+    else if(!r.ok)err="GitHub a répondu "+r.status+".";
+  }catch(e){err=navigator.onLine===false?"":typeof e==="number"?"GitHub a répondu "+e+".":"Sauvegarde impossible, nouvel essai à la prochaine ouverture."}
+  if(!err)bkSet({d:t,at:Date.now(),err:""});else if(err)bkSet({err});
+  if(force){toast(err?"Échec de la sauvegarde":"Sauvegardé sur GitHub");if(view==="settings")rSettings()}
+}
+async function restoreBackup(){
+  const C=syncCfg();if(!C){toast("Règle d'abord la synchronisation");return}
+  try{
+    const r=await fetch(bkUrl(C),{cache:"no-store",headers:{authorization:"Bearer "+C.token,accept:"application/vnd.github.raw+json"}});
+    if(r.status===404){toast("Aucune sauvegarde sur GitHub");return}if(!r.ok)throw 0;
+    const d=JSON.parse(await r.text());if(!d.settings)throw 0;
+    const n=Object.keys(d.workouts||{}).length;
+    if(!confirm("Remplacer toutes les données actuelles par la sauvegarde GitHub ("+n+" séance"+(n>1?"s":"")+") ?"))return;
+    localStorage.setItem(KEY,JSON.stringify(d));db=load();bkSet({d:today(),at:Date.now(),err:""});toast("Sauvegarde restaurée");go("today");
+  }catch(e){toast("Restauration impossible")}
+}
+function bkCard(){
+  const C=syncCfg(),st=bkState();
+  if(!C)return`<div class="tip">Sauvegarde automatique : règle d'abord la synchronisation automatique ci-dessus. Recompo enverra alors chaque jour une copie de tes données dans ce dépôt privé.</div>`;
+  return`<div class="tip ${st.err?"warn":st.at?"ok":""}">${st.err?h(st.err):st.at?"Sauvegarde automatique active. Dernière copie sur GitHub : "+new Date(st.at).toLocaleString("fr-BE",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+".":"Sauvegarde automatique : première copie à la prochaine ouverture."}</div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn small" onclick="autoBackup(true)">Sauvegarder maintenant</button><button class="btn sec small" onclick="restoreBackup()">Restaurer depuis GitHub</button></div>`;
+}
 function healthCard(){
   const t=today(),H=db.health[t],lw=Object.keys(db.weight).sort().pop(),nf=v=>Math.round(v).toLocaleString("fr-BE");
   let x=`<div class="card"><h2>Santé, montre et balance</h2>`;
@@ -1324,10 +1367,10 @@ function rSettings(){
     <div class="card"><h2>Clé Claude pour l'IA (facultatif)</h2><div class="muted small">Pour estimer les aliments absents de la base et expliquer les données de ta balance. Colle ta clé Claude (sk-ant-…), par exemple celle de Budget Famille. Elle reste dans ce téléphone et n'est pas incluse dans l'export. Le texte de l'aliment est envoyé à Anthropic pour l'estimation, facturée sur ton compte API.</div>
       <input id="apik" type="password" autocomplete="off" placeholder="${getKey()?"✓ clé enregistrée":"sk-ant-…"}" style="width:100%;margin-top:8px">
       <div class="row" style="margin-top:8px"><button class="btn small" onclick="saveKey()">Enregistrer la clé</button>${getKey()?`<button class="btn sec small" onclick="delKey()">Supprimer</button>`:""}</div></div>
-    <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
+    <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 18</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 19</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
@@ -1340,10 +1383,10 @@ if("serviceWorker"in navigator&&window.isSecureContext&&location.protocol.starts
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 }
 let dayOpen=today();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today()!==dayOpen){dayOpen=today();fDate=wDate=calSel=dayOpen;mealSel=null;calMonth=dayOpen.slice(0,7);wSess=null;render()}if(!document.hidden)autoSync()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today()!==dayOpen){dayOpen=today();fDate=wDate=calSel=dayOpen;mealSel=null;calMonth=dayOpen.slice(0,7);wSess=null;render()}if(!document.hidden)autoSync().then(()=>autoBackup())});
 (function migrate4(){if(db.settings.prog>=4)return;const t=today();for(let d=db.settings.planFrom;d<t;d=addDays(d,1))if(!db.dayPlan[d])db.dayPlan[d]=planOf(d);
   const P=db.settings.plan;if(P[3]==="crossfit")P[3]="B";if(P[5]==="crossfit")P[5]="MB";db.settings.prog=4;save()})();
-go("today");autoSync();
+go("today");autoSync().then(()=>autoBackup());
 </script>
 </body>
 </html>
