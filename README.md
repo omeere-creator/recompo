@@ -17,6 +17,7 @@ Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
   - sinon : même charge, une répétition de plus ;
   - douleur au-dessus de 3/10 la fois précédente : charge réduite.
   En fin de séance, tu notes la douleur à l'épaule et à la hanche. En semaine 8 (décharge), le nombre de séries est divisé par deux.
+- **Renfort** : rééducation ciblée de la hanche, du bassin et du bas du dos, en 3 phases (calmer et poser la base, renforcer, préparer le ski). Chaque matin, tu notes ta douleur au réveil ; l'app te dit si tu continues, si tu réduis ou si tu peux passer à la phase suivante. Pour chaque exercice : consignes pas à pas, minuteur pour les maintiens, séries à cocher. Une carte « Soulager » regroupe automassage, étirements, pistolet de massage et position assise. Le renfort est enregistré à part : il ne remplace pas la séance du jour.
 - **Calendrier** : chaque jour en vert (fait) ou en rouge (manqué), le taux de régularité du mois. Touche un jour pour voir la séance ou marquer le hockey, le HIIT ou la course comme faits.
 - **Nutrition** : recherche dans une base de 164 aliments avec macros automatiques, estimation par IA facultative (clé Claude dans Réglages), menu différent chaque jour de la semaine (quantités crues, sans poisson), tableau du jour (calories, protéines, glucides, lipides, fibres : mangé, cible, reste), repas types et aliments à ajouter d'une touche, aliments personnels.
 - **Mesures** : poids moyen sur 7 jours, courbes par semaine, tour de taille, conseil d'ajustement.

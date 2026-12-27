@@ -120,6 +120,15 @@ svg.chart{width:100%;height:150px;display:block}
 .mac .ov{color:var(--warn)}.mac .okk{color:var(--acc)}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px;text-align:left}
 .hidden{display:none}
+.rfsets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rfsets button{flex:1 0 64px;height:42px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--muted);font-size:13px}
+.rfsets button.on{background:var(--acc);border-color:var(--acc);color:#04210f;font-weight:700}
+.rfsets button.tm{flex:0 0 auto;padding:0 12px;border-color:var(--blue);color:var(--blue);font-weight:700}
+.mbar{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;text-align:center;margin-top:8px}
+.mbar div{border-radius:6px;padding:6px 0 4px;font-size:13px;font-weight:700;background:var(--card2);color:var(--muted)}
+.mbar div small{display:block;font-size:9px;font-weight:400;opacity:.8}
+.mbar .g{background:rgba(34,197,94,.3);color:var(--text)}.mbar .w{background:rgba(245,158,11,.35);color:var(--text)}.mbar .b{background:rgba(239,68,68,.45);color:var(--text)}
+.mbar .td{outline:2px solid var(--blue)}
 </style>
 </head>
 <body>
@@ -130,6 +139,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <nav>
   <button data-v="today" onclick="go('today')"><span>🏠</span>Aujourd'hui</button>
   <button data-v="workout" onclick="go('workout')"><span>🏋️</span>Séance</button>
+  <button data-v="renfort" onclick="go('renfort')"><span>💪</span>Renfort</button>
   <button data-v="calendar" onclick="go('calendar')"><span>📅</span>Calendrier</button>
   <button data-v="food" onclick="go('food')"><span>🍽️</span>Nutrition</button>
   <button data-v="body" onclick="go('body')"><span>📏</span>Mesures</button>
@@ -147,6 +157,7 @@ const ICON = {
   body:`<svg viewBox="0 0 64 64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="10" r="5"/><path d="M32 16v22M20 26h24M32 38l-9 18M32 38l9 18"/></svg>`,
   wall:`<svg viewBox="0 0 64 64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><path d="M50 4v56" stroke-width="5"/><circle cx="32" cy="10" r="5"/><path d="M32 16v22M32 38l-6 18M32 38l14 6v12"/><path d="M42 30l6 0" stroke="#a78bfa"/></svg>`,
   row:`<svg viewBox="0 0 64 64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><path d="M4 50h56"/><circle cx="50" cy="42" r="8"/><path d="M12 44h26"/><rect x="18" y="38" width="10" height="6" fill="#38bdf8" fill-opacity=".25"/></svg>`,
+  band:`<svg viewBox="0 0 64 64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><path d="M4 50h56"/><path d="M14 50c0-14 6-22 18-22s18 8 18 22"/><path d="M20 38c8-5 16-5 24 0" stroke="#a78bfa" stroke-width="4"/></svg>`,
   barbell:`<svg viewBox="0 0 64 64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><path d="M4 32h56"/><rect x="10" y="20" width="6" height="24" fill="#38bdf8" fill-opacity=".25"/><rect x="48" y="20" width="6" height="24" fill="#38bdf8" fill-opacity=".25"/></svg>`
 };
 
@@ -413,8 +424,8 @@ const BASE=[
 /* ===================== DONNÉES ===================== */
 const KEY="recompo-v1";
 const PLAN2={1:"A",2:"padel",3:"crossfit",4:"C",5:"crossfit",6:"rest",0:"ABS"};
-const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140},
-  workouts:{},acts:{},dayPlan:{},water:{},health:{},fat:{},scale:{},food:{},weight:{},waist:{},custom:[]};
+const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1},
+  workouts:{},renfort:{},acts:{},dayPlan:{},water:{},health:{},fat:{},scale:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}if(!d.settings.extra){if(o.settings.kRest===2000)o.settings.kRest=1900}o.settings.extra={...EXTRA,...(d.settings.extra||{})};return o}}catch(e){}return structuredClone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Erreur d'enregistrement")}}
@@ -454,7 +465,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 function head(t,s){$("#ttl").firstChild.textContent=t;$("#sub").textContent=s||""}
 let view="today",wDate=today(),wSess=null,calMonth=today().slice(0,7),calSel=today(),fDate=today();
 function go(v){view=v;mealSel=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();window.scrollTo(0,0)}
-function render(){({today:rToday,workout:rWorkout,calendar:rCal,food:rFood,body:rBody,settings:rSettings})[view]()}
+function render(){({today:rToday,workout:rWorkout,renfort:rRenfort,calendar:rCal,food:rFood,body:rBody,settings:rSettings})[view]()}
 
 /* ===================== PHOTOS (IndexedDB) ===================== */
 let idb;
@@ -524,6 +535,7 @@ function rToday(){
       `<button class="btn" onclick="markAct('${t}',true)">Marquer comme fait</button>`}
     ${!done&&a.train&&SESSIONS[p].place==="Salle"?`<button class="btn sec" style="margin-top:8px" onclick="openSession('${t}','${p==="B"?"MB":"MH"}')">Pas le temps d'aller à la salle : version maison 20 min</button>`:""}
   </div>
+  ${rfTodayCard()}
   <div class="card"><h2>Régularité</h2><div class="stats">
     <div><b>${st.weekDone}/${st.weekPlan}</b><span>cette semaine</span></div>
     <div><b>${st.streak}</b><span>semaine${st.streak>1?"s":""} complète${st.streak>1?"s":""} d'affilée</span></div>
@@ -627,6 +639,180 @@ function painTip(){const r=db.workouts[wDate];const p=r&&r.s===wSess?r.pain:{};c
   $("#painTip").innerHTML=m>5?`<div class="tip bad">Au-dessus de 5/10 : arrête les exercices qui font mal aujourd'hui. Si la douleur est encore là demain matin, parles-en à ton kiné.</div>`:m>3?`<div class="tip warn">Au-dessus de 3/10 : la prochaine fois, l'app réduira la charge des exercices concernés.</div>`:""}
 function finish(){const r=rec();r.done=!r.done;save();timerStop();if(r.done){toast("Séance enregistrée 💪");go("today")}else rWorkout()}
 function wNav(n){wDate=addDays(wDate,n);wSess=null;rWorkout()}
+
+/* ===================== RENFORT CIBLÉ (hanche, bassin, bas du dos) =====================
+ Rééducation quotidienne, enregistrée à part dans db.renfort[date] = {m: douleur au réveil, sets: {id: [true,…]}, ok: fini}
+ s: séries · t: secondes tenues · r: [min,max] répétitions · side: de chaque côté · rest: repos (s) */
+const RF={
+  iso_abd:{n:"Écartement isométrique couché",cat:"band",eq:"Tapis + bande élastique autour des cuisses, juste au-dessus des genoux (ou une ceinture bouclée serrée)",s:5,t:40,rest:60,cue:[
+    "Couche-toi sur le dos, genoux pliés, pieds à plat au sol, écartés de la largeur du bassin.",
+    "Place la bande autour des cuisses, juste au-dessus des genoux.",
+    "Pousse les deux genoux vers l'extérieur contre la bande, sans qu'ils bougent, à environ 50 % de ta force.",
+    "Tiens 30 à 45 secondes en respirant normalement, puis relâche 1 minute.",
+    "La douleur sur le côté de la hanche ne doit pas dépasser 3/10."],q:"isometric hip abduction supine band"},
+  bridge_hold:{n:"Pont fessier tenu",cat:"body",eq:"Tapis",s:5,t:25,rest:45,cue:[
+    "Sur le dos, genoux pliés, pieds à plat écartés de la largeur du bassin, bras le long du corps.",
+    "Rentre légèrement le ventre et bascule le bassin pour plaquer doucement le bas du dos au sol.",
+    "Serre les fessiers et monte les hanches jusqu'à l'alignement épaules – hanches – genoux. Pas plus haut : au-delà, tu cambres.",
+    "Tiens 20 à 30 secondes en soufflant, puis redescends vertèbre par vertèbre."],q:"glute bridge hold"},
+  dead_bug_r:{n:"Dead bug",cat:"body",eq:"Tapis",s:3,r:[6,6],side:1,rest:45,cue:[
+    "Sur le dos, bras tendus vers le plafond, hanches et genoux pliés à 90°.",
+    "Plaque doucement le bas du dos au sol. Il doit y rester pendant tout l'exercice.",
+    "En soufflant, descends lentement le bras droit derrière la tête et tends la jambe gauche vers le sol, sans la poser.",
+    "Reviens au centre, puis fais l'autre côté (bras gauche, jambe droite). Un aller-retour de chaque côté = 1 répétition."],q:"dead bug exercise"},
+  breath:{n:"Respiration abdominale",cat:"body",eq:"Tapis, couché sur le dos, genoux pliés",s:1,t:300,rest:0,cue:[
+    "Une main sur le ventre, l'autre sur la poitrine.",
+    "Inspire par le nez en laissant le ventre se gonfler. La poitrine bouge peu.",
+    "Expire lentement par la bouche en laissant le ventre redescendre.",
+    "À chaque inspiration, le plancher pelvien se relâche : c'est ce qui détend la zone du périnée et de l'obturateur interne."],q:"respiration diaphragmatique couché"},
+  sl_bridge:{n:"Pont fessier sur une jambe",cat:"body",eq:"Tapis",s:3,r:[8,10],side:1,rest:60,cue:[
+    "Sur le dos, genoux pliés. Tends une jambe dans le prolongement de la cuisse opposée.",
+    "Bascule le bassin pour plaquer le bas du dos, puis monte les hanches en poussant sur le talon au sol.",
+    "Le bassin reste horizontal : il ne doit pas pencher du côté de la jambe tendue.",
+    "Monte jusqu'à l'alignement épaule – hanche – genou, sans cambrer, puis redescends en 2 secondes. Fais l'autre côté."],q:"single leg glute bridge"},
+  side_abd:{n:"Abduction couché sur le côté",cat:"body",eq:"Tapis",s:3,r:[10,12],side:1,rest:60,cue:[
+    "Couché sur le côté droit, jambe du dessous pliée pour la stabilité, tête posée sur le bras.",
+    "Jambe du dessus tendue, légèrement en arrière de la hanche, orteils vers l'avant et non vers le plafond.",
+    "Monte la jambe d'environ 30 cm, sans faire basculer le bassin vers l'arrière.",
+    "Redescends en 2 à 3 secondes. Fais ensuite l'autre côté."],q:"side lying hip abduction gluteus medius"},
+  clam:{n:"Clamshell avec coussin",cat:"body",eq:"Tapis + un coussin entre les genoux",s:3,r:[12,12],side:1,rest:45,cue:[
+    "Couché sur le côté, hanches et genoux pliés à environ 45°, pieds l'un sur l'autre.",
+    "Coussin entre les genoux : il empêche la jambe du dessus de croiser et de comprimer le tendon du trochanter.",
+    "Garde les pieds collés et ouvre le genou du dessus, sans faire rouler le bassin vers l'arrière.",
+    "Tiens 1 seconde en haut, redescends lentement. Fais ensuite l'autre côté."],q:"clamshell exercise pillow"},
+  hip_hike:{n:"Hip hike sur une marche",cat:"body",eq:"Une marche d'escalier + une main sur la rampe ou le mur",s:3,r:[10,10],side:1,rest:60,cue:[
+    "Debout sur la marche sur la jambe gauche, jambe droite dans le vide, genou gauche tendu mais pas verrouillé.",
+    "Laisse descendre le bassin du côté droit de quelques centimètres.",
+    "Remonte-le en contractant le fessier gauche, jusqu'à ce que le bassin dépasse légèrement l'horizontale.",
+    "Le genou gauche ne plie pas. Fais ensuite l'autre côté."],q:"hip hike exercise step"},
+  pallof_b:{n:"Pallof press à l'élastique",cat:"band",eq:"Élastique accroché à hauteur de poitrine (poignée de porte, espalier ou poulie)",s:3,r:[8,8],side:1,rest:45,cue:[
+    "De profil à l'accroche, l'élastique à ta gauche, pieds écartés de la largeur des hanches, genoux légèrement fléchis.",
+    "Tiens l'élastique à deux mains contre le sternum.",
+    "Tends les bras devant toi sans laisser le tronc tourner vers l'accroche. Tiens 3 secondes, ramène.",
+    "Fais tes 8 répétitions, puis tourne-toi pour avoir l'élastique à droite."],q:"pallof press band"},
+  wall_sit:{n:"Chaise contre le mur",cat:"wall",eq:"Un mur",s:3,t:30,rest:60,cue:[
+    "Dos plaqué contre le mur, pieds à environ 50 cm du mur, écartés de la largeur des hanches.",
+    "Glisse vers le bas jusqu'à ce que les cuisses soient horizontales, genoux au-dessus des chevilles.",
+    "Garde le bas du dos contre le mur, sans cambrer.",
+    "Commence à 30 secondes et ajoute 5 à 10 secondes par séance jusqu'à 60 secondes."],q:"wall sit"},
+  wall_sit60:{n:"Chaise contre le mur",cat:"wall",eq:"Un mur",s:3,t:60,rest:60,cue:[
+    "Dos plaqué contre le mur, pieds à environ 50 cm du mur, écartés de la largeur des hanches.",
+    "Glisse jusqu'à ce que les cuisses soient horizontales, genoux au-dessus des chevilles.",
+    "Garde le bas du dos contre le mur. Tiens 60 secondes : c'est la position du skieur."],q:"wall sit"},
+  lat_lunge:{n:"Fente latérale",cat:"db",eq:"Au poids du corps, puis un haltère léger tenu contre la poitrine",s:3,r:[8,8],side:1,rest:60,cue:[
+    "Debout, pieds joints. Fais un grand pas sur le côté gauche.",
+    "Plie le genou gauche en poussant les fesses vers l'arrière ; la jambe droite reste tendue, les deux pieds à plat et orientés vers l'avant.",
+    "Le genou gauche reste au-dessus du pied, le dos reste droit.",
+    "Repousse sur le pied gauche pour revenir pieds joints. Fais tes 8, puis l'autre côté."],q:"lateral lunge"},
+  box_squat:{n:"Squat sur une jambe jusqu'à une box",cat:"bench",eq:"Une box, un banc ou une chaise à hauteur de genou",s:3,r:[6,8],side:1,rest:90,cue:[
+    "Debout devant la box, sur la jambe gauche, l'autre pied légèrement décollé devant toi.",
+    "Descends lentement en 3 secondes jusqu'à effleurer la box avec les fesses, sans t'y laisser tomber.",
+    "Le genou gauche reste dans l'axe du pied et ne part pas vers l'intérieur ; le bassin reste horizontal.",
+    "Remonte en poussant sur le talon. Fais ensuite l'autre côté. Trop dur : utilise une box plus haute."],q:"single leg box squat"},
+  band_walk:{n:"Pas latéraux à l'élastique",cat:"band",eq:"Mini-bande élastique autour des chevilles",s:3,r:[10,10],side:1,rest:45,unit:"pas",cue:[
+    "Bande autour des chevilles, pieds écartés de la largeur des hanches, genoux légèrement fléchis, buste droit.",
+    "Fais 10 petits pas vers la gauche sans que les pieds se rapprochent complètement : la bande reste tendue.",
+    "Les orteils restent orientés vers l'avant, le buste ne se balance pas.",
+    "Reviens avec 10 pas vers la droite."],q:"lateral band walk"},
+  balance:{n:"Équilibre sur une jambe sur coussin",cat:"body",eq:"Un coussin ferme ou un oreiller plié",s:3,t:30,side:1,rest:30,cue:[
+    "Debout sur le coussin sur la jambe gauche, genou légèrement fléchi.",
+    "Garde le bassin horizontal, sans le laisser descendre du côté de la jambe levée.",
+    "Tiens 30 secondes, puis change de jambe.",
+    "Trop facile : ferme les yeux ou tourne lentement la tête de gauche à droite."],q:"single leg balance pillow"}
+};
+const RPH={
+  1:{n:"Calmer et poser la base",when:"Tous les jours.",dates:"Jusqu'au 10 janvier",ex:["iso_abd","bridge_hold","dead_bug_r","breath"]},
+  2:{n:"Renforcer",when:"Un jour sur deux. Les autres jours, fais la phase 1.",dates:"Du 11 au 24 janvier",ex:["iso_abd","sl_bridge","side_abd","clam","hip_hike","pallof_b","wall_sit"]},
+  3:{n:"Préparer le ski",when:"Un jour sur deux. Les autres jours, fais la phase 1. Réduis le volume les 3 à 4 derniers jours avant le départ.",dates:"Du 25 janvier au départ",ex:["iso_abd","wall_sit60","lat_lunge","box_squat","band_walk","balance","pallof_b"]}
+};
+let rfShow=null; // phase affichée (par défaut : la phase en cours)
+const rfDay=d=>db.renfort[d]=db.renfort[d]||{sets:{}};
+const rfPh=()=>db.settings.rPh||1;
+const rfDose=e=>e.t?(e.t>=120?Math.round(e.t/60)+" min":e.t+" s"):(e.r[0]===e.r[1]?e.r[0]:e.r[0]+" à "+e.r[1])+" "+(e.unit||"répét.");
+function rfCount(d,ph){const r=db.renfort[d];if(!r)return{done:0,all:0};const ids=RPH[ph].ex;let done=0,all=0;ids.forEach(id=>{const s=(r.sets||{})[id]||[];all+=RF[id].s;done+=Math.min(RF[id].s,s.filter(Boolean).length)});return{done,all}}
+function rfMorn(n){const out=[],t=today();for(let i=n-1;i>=0;i--){const d=addDays(t,-i),r=db.renfort[d];out.push({d,m:r&&r.m!=null?r.m:null})}return out}
+function rfAdvice(){
+  const t=today(),r=db.renfort[t],m=r&&r.m!=null?r.m:null,ph=rfPh();
+  if(m==null)return`<div class="tip">Note ta douleur au réveil, sans antidouleur depuis au moins 24 heures, avant de commencer.</div>`;
+  if(m>=5)return`<div class="tip bad">5/10 ou plus : aujourd'hui, seulement la respiration abdominale et de la marche douce. Si ça ne redescend pas en 2 à 3 jours, ou si une douleur descend dans la jambe, des fourmillements, une faiblesse ou un engourdissement apparaissent, consulte.</div>`;
+  if(m>=3)return`<div class="tip warn">3/10 ou plus : réduis aujourd'hui, avec la moitié des séries et des maintiens plus courts${ph>1?`, ou reviens à la phase ${ph-1} pendant quelques jours <button class="btn sec small" style="margin-top:6px" onclick="rfSetPh(${ph-1})">Revenir à la phase ${ph-1}</button>`:""}.</div>`;
+  const w=rfMorn(7).filter(x=>x.m!=null);
+  if(ph<3&&w.length>=5&&w.every(x=>x.m<=2))return`<div class="tip ok">Depuis une semaine, ta douleur au réveil reste à 2/10 ou moins : tu peux passer à la phase ${ph+1}.<button class="btn small" style="margin-top:8px;display:block" onclick="rfSetPh(${ph+1})">Passer à la phase ${ph+1}</button></div>`;
+  return`<div class="tip ok">2/10 ou moins : tu continues. Tu peux allonger un peu les maintiens.</div>`;
+}
+function rfTodayCard(){
+  const t=today(),ph=rfPh(),r=db.renfort[t],c=rfCount(t,ph),m=r&&r.m!=null?r.m:null;
+  return`<div class="card"><h2>Renfort ciblé · phase ${ph}</h2>
+    <div class="small">${r&&r.ok?"✅ Fait aujourd'hui.":c.done?`⏳ ${c.done}/${c.all} séries faites.`:"À faire aujourd'hui."}${m!=null?` <span class="muted">· réveil ${m}/10</span>`:""}</div>
+    <button class="btn ${r&&r.ok?"sec":""}" style="margin-top:10px" onclick="go('renfort')">${r&&r.ok?"Voir le renfort":"Ouvrir le renfort ciblé"}</button></div>`;
+}
+function rfCard(id,R,live){
+  const e=RF[id],n=e.s,done=((R&&R.sets)||{})[id]||[],all=done.filter(Boolean).length>=n,dose=rfDose(e);
+  const btns=Array.from({length:n},(_,i)=>`<button class="${done[i]?"on":""}" ${live?`onclick="rfSet('${id}',${i})"`:"disabled"}>${done[i]?"✓":n===1?"Fait":"Série "+(i+1)}</button>`).join("");
+  return`<div class="ex ${all?"done":""}">
+    <div class="exhead"><div class="pic">${ICON[e.cat]}</div>
+      <div class="t"><b>${h(e.n)}</b><div class="muted small">${n>1?n+" × ":""}${dose}${e.side?" de chaque côté":""}${e.rest?" · repos "+(e.rest>=60?(e.rest/60)+" min":e.rest+" s"):""}</div></div></div>
+    <div class="small muted" style="margin-top:8px">🔧 ${h(e.eq)}</div>
+    <details><summary class="small" style="margin-top:6px;color:var(--blue)">Comment faire</summary><ol class="cues">${e.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details>
+    <div class="exbtns"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e.q)}" target="_blank" rel="noopener">🔎 Voir des images</a></div>
+    ${live?`<div class="rfsets">${e.t?`<button class="tm" onclick="timerStart(${e.t})">⏱ ${dose}</button>`:""}${btns}</div>`:""}</div>`;
+}
+function rRenfort(){
+  const t=today(),ph=rfPh(),show=rfShow||ph,P=RPH[show],R=db.renfort[t],m=R&&R.m!=null?R.m:null,c=rfCount(t,ph),live=show===ph;
+  head("Renfort ciblé","Hanche, bassin et bas du dos");
+  const M=rfMorn(14);
+  let html=`<div class="card"><h2>Douleur au réveil</h2>
+    <div class="small muted">Le matin, avant de bouger beaucoup, sans antidouleur. 0 = rien, 10 = insupportable. Ton repère de départ : 2/10.</div>
+    <div class="pain"><span>Aujourd'hui</span><input type="range" min="0" max="10" value="${m??2}" oninput="$('#rfm').textContent=this.value+'/10'" onchange="rfMorning(this.value)"><b id="rfm">${m!=null?m+"/10":"–"}</b></div>
+    ${rfAdvice()}
+    <div class="mbar">${M.map(x=>`<div class="${x.m==null?"":x.m<=2?"g":x.m<=4?"w":"b"} ${x.d===t?"td":""}">${x.m??"·"}<small>${parse(x.d).getDate()}</small></div>`).join("")}</div>
+    <div class="legend"><span><i style="background:rgba(34,197,94,.3)"></i>0–2</span><span><i style="background:rgba(245,158,11,.35)"></i>3–4</span><span><i style="background:rgba(239,68,68,.45)"></i>5 et plus</span></div></div>
+  <div class="card"><h2>Ma phase</h2>
+    <div class="seg">${[1,2,3].map(k=>`<button class="${k===show?"on":""}" onclick="rfShow=${k};keepRender()">Phase ${k}${k===ph?" ●":""}</button>`).join("")}</div>
+    <div style="margin-top:10px"><b>Phase ${show} — ${h(P.n)}</b></div>
+    <div class="muted small">${h(P.dates)} · ${h(P.when)}</div>
+    ${live?`<div class="small" style="margin-top:6px">${R&&R.ok?"✅ Séance du jour terminée.":`${c.done}/${c.all} séries faites aujourd'hui.`}</div>`:
+      `<div class="tip">Aperçu. Ta phase en cours est la phase ${ph}.<button class="btn sec small" style="margin-top:8px;display:block" onclick="rfSetPh(${show})">Faire de la phase ${show} ma phase en cours</button></div>`}</div>`;
+  P.ex.forEach(id=>html+=rfCard(id,R,live));
+  if(live)html+=`<button class="btn ${R&&R.ok?"sec":""}" style="margin-bottom:12px" onclick="rfFinish()">${R&&R.ok?"Séance terminée ✓ (toucher pour annuler)":"Terminer le renfort du jour"}</button>`;
+  html+=`<div class="card"><h2>Règles</h2><div class="small">
+    • Pendant l'exercice, la douleur ne dépasse pas <b>3/10</b>.<br>
+    • Le lendemain matin, tu es revenu à ton niveau habituel. Sinon, réduis la durée ou l'intensité.<br>
+    • Souffle pendant l'effort, ne bloque jamais ta respiration.<br>
+    • Ne cambre pas le dos, surtout bras au-dessus de la tête.<br>
+    • En pause pour l'instant : deadlift et soulevé de terre jambes tendues lourds, squat barre, slam ball, kettlebell swing, sauts, padel, hockey, vélo.</div></div>
+  <div class="card"><h2>Soulager</h2><div class="small muted" style="margin-bottom:6px">Facultatif, quand la zone est tendue.</div>
+    <details><summary class="small" style="color:var(--blue)">Automassage à la balle (piriforme, obturateur interne)</summary><ol class="cues">
+      <li>Balle de tennis ou de lacrosse, assis ou couché sur la balle.</li>
+      <li>Piriforme : en haut et vers l'extérieur de la fesse. Obturateur interne : un peu en dessous et vers l'intérieur, juste au-dessus de l'os sur lequel tu t'assieds.</li>
+      <li>Pression tenue 60 à 90 secondes sur le point sensible, puis relâche.</li>
+      <li>Décharge électrique ou fourmillements : décale-toi, tu appuies sur le nerf.</li></ol></details>
+    <details><summary class="small" style="color:var(--blue)">Étirement doux de l'obturateur interne</summary><ol class="cues">
+      <li>Couché sur le dos, genoux pliés, pieds écartés plus larges que le bassin.</li>
+      <li>Laisse le genou gauche tomber vers l'intérieur, vers le pied droit.</li>
+      <li>Tension légère, 30 secondes, 2 à 3 fois. Ne croise pas une jambe par-dessus l'autre.</li></ol></details>
+    <details><summary class="small" style="color:var(--blue)">Genoux vers la poitrine (bas du dos)</summary><ol class="cues">
+      <li>Couché sur le dos, ramène les deux genoux vers la poitrine avec les mains.</li>
+      <li>Tiens 30 secondes en respirant calmement. Soulage souvent la douleur quand tu cambres.</li></ol></details>
+    <details><summary class="small" style="color:var(--blue)">Pistolet de massage</summary><ol class="cues">
+      <li>Embout boule ou souple, vitesse basse, 30 à 60 secondes par zone en bougeant lentement, sans appuyer fort.</li>
+      <li>Oui : partie charnue de la fesse, haut et extérieur de la fesse, avant et côté de la hanche sous l'os du bassin, flanc.</li>
+      <li>Non : sur le trochanter (bosse osseuse sur le côté de la cuisse), au centre et en bas de la fesse près de l'os sur lequel tu t'assieds, sur la colonne, le sacrum et la sacro-iliaque.</li></ol></details>
+    <details><summary class="small" style="color:var(--blue)">Position assise</summary><ol class="cues">
+      <li>Laisse le périnée dans le vide : coussin avec découpe à l'arrière, ou deux serviettes pliées sous les cuisses.</li>
+      <li>Ne t'assieds pas sur la fesse gauche, ne croise pas les jambes, évite les sièges bas.</li>
+      <li>Lève-toi toutes les 30 à 45 minutes. Pour te lever : avance-toi au bord du siège, recule les pieds, penche-toi dos droit, pousse sur les deux jambes.</li></ol></details></div>
+  <div class="card"><div class="tip bad" style="margin-top:0">Consulte sans attendre : douleur qui descend sous le genou, fourmillements, faiblesse, engourdissement du périnée ou autour de l'anus. En urgence : perte de contrôle des selles ou de l'urine, difficulté à uriner.</div></div>`;
+  $("#app").innerHTML=html;
+}
+function rfMorning(v){rfDay(today()).m=+v;save();keepRender()}
+function rfSetPh(k){db.settings.rPh=k;rfShow=null;save();toast("Phase "+k+" en cours");keepRender()}
+function rfSet(id,i){
+  const R=rfDay(today()),e=RF[id];R.sets[id]=R.sets[id]||[];R.sets[id][i]=!R.sets[id][i];
+  if(R.sets[id][i]){const left=R.sets[id].filter(Boolean).length<e.s;if(left&&e.rest)timerStart(e.rest)}
+  save();keepRender();
+}
+function rfFinish(){const R=rfDay(today());R.ok=!R.ok;R.ph=rfPh();save();timerStop();if(R.ok){toast("Renfort enregistré 💪");go("today")}else keepRender()}
 
 /* ===================== CALENDRIER ===================== */
 function rCal(){
@@ -1122,7 +1308,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 14</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 15</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
