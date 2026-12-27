@@ -209,27 +209,35 @@ const EX = {
   kb_rdl:{n:"Soulevé de terre jambes tendues",cat:"db",eq:"2 haltères de 10 kg ou la kettlebell de 16 kg",s:3,r:[12,15],rest:60,cue:["Genoux légèrement fléchis et fixes, dos plat.","Pousse les fesses en arrière, la charge glisse le long des jambes.","Remonte en poussant le bassin vers l'avant. Descente en 3 secondes."],q:"soulevé de terre jambes tendues kettlebell"},
   floor_thrust:{n:"Hip thrust au sol",cat:"kb",eq:"Kettlebell de 16 kg posée sur le bassin + tapis",s:3,r:[15,20],rest:60,pain:"hip",cue:["Haut du dos contre le canapé (ou au sol pour un pont fessier), pieds à plat.","Tiens la kettlebell sur le bassin, monte en serrant les fessiers.","Tiens 2 secondes en haut à chaque répétition."],q:"hip thrust kettlebell maison"},
   trx_curl:{n:"Leg curl au TRX",cat:"trx",eq:"TRX à 20 cm du sol, talons dans les poignées",s:3,r:[8,12],rest:60,noKg:1,cue:["Sur le dos, talons dans les poignées, bassin levé.","Ramène les talons vers les fesses en gardant le bassin haut, puis allonge lentement."],q:"TRX hamstring curl"},
+  walk:{n:"Marche rapide",cat:"body",eq:"Tapis de course, ou dehors. Pas de rameur ni de vélo pendant la rééducation (position assise et selle)",s:1,t:300,rest:0,noKg:1,cue:["5 minutes à rythme soutenu, tu dois pouvoir parler.","Grands pas souples, bras qui balancent, buste droit."],q:"marche rapide tapis de course"},
   plank:{n:"Gainage",cat:"body",eq:"Tapis",s:3,t:30,rest:30,noKg:1,cue:["Sur les avant-bras, coudes sous les épaules, corps aligné.","Serre les fessiers et rentre légèrement le ventre."],q:"gainage planche"}
 };
 
 const WARMUP_GYM=["rower","ext_rot","face_pull_w","y_raise"];
 const SESSIONS = {
   A:{n:"Pectoraux + épaules + abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","chest_press","incline_db","lat_pull","lat_raise","cable_fly","cable_crunch"]},
-  B:{n:"Bas du corps + fessiers",place:"Salle",dur:"50 min",warm:["rower"],ex:["iso_hip","leg_press","hip_thrust","leg_curl","pallof","calf"]},
+  B:{n:"Bas du corps + fessiers",place:"Salle",dur:"50 min",warm:["rower"],ex:["iso_hip","leg_press","hip_thrust","rdl","leg_curl","pallof","calf"]},
   C:{n:"Épaules + dos + abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","shoulder_press","chest_row","cable_raise","rear_fly","cable_fly","knee_raise"]},
   MH:{n:"Maison — haut",place:"Maison",dur:"20 min",warm:[],ex:["scap_push","trx_row","trx_push","db_row","trx_y","db_hammer"]},
-  MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","floor_thrust","trx_curl","plank"]},
+  MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]},
   ABS:{n:"Maison — abdos + hanche",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","scap_push","dead_bug","rev_crunch","suitcase","plank"]}
 };
 const ACT = {
   A:{n:"Séance A — Pecs, épaules, abdos",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Épaules, dos, abdos",e:"🏋️",train:1},
   MH:{n:"Maison — haut (20 min)",e:"🏠",train:1},MB:{n:"Maison — bas (20 min)",e:"🏠",train:1},
   ABS:{n:"Maison — abdos + hanche (20 min)",e:"🧘",train:1},
-  padel:{n:"Padel",e:"🎾"},crossfit:{n:"CrossFit",e:"💥"},
-  hockey:{n:"Hockey",e:"🏑"},hiit:{n:"Cours HIIT",e:"🔥"},run:{n:"Course à pied",e:"🏃"},rest:{n:"Repos",e:"😴"}
+  padel:{n:"Padel",e:"🎾",pause:1},crossfit:{n:"CrossFit",e:"💥",pause:1},
+  hockey:{n:"Hockey",e:"🏑",pause:1},hiit:{n:"Cours HIIT",e:"🔥",pause:1},run:{n:"Course à pied",e:"🏃",pause:1},rest:{n:"Repos",e:"😴"}
 };
 /* Supplément du jour : kcal et eau (ml). Ordres de grandeur, réglables. */
 const EXTRA={A:350,B:400,C:350,MH:100,MB:100,ABS:50,padel:450,crossfit:400,hockey:450,hiit:350,run:350};
+/* ===== MODE RÉÉDUCATION (hanche, sacro-iliaque, bas du dos) =====
+ Masque ce qui irrite la zone, sans rien effacer : il suffit de le désactiver dans Réglages pour tout retrouver. */
+const RH_OUT=["rdl","kb_rdl","goblet","suitcase"];          // charnière lourde, squat profond, charge d'un seul côté (carré des lombes)
+const RH_SWAP={knee_raise:"dead_bug",rower:"walk"};          // relevé de genoux suspendu → dead bug ; rameur → marche
+const rehab=()=>!!db.settings.rehab;
+const exList=a=>rehab()?a.filter(x=>!RH_OUT.includes(x)).map(x=>RH_SWAP[x]||x):a;
+const actKeys=()=>Object.keys(ACT).filter(a=>!(rehab()&&ACT[a].pause));
 const WATERX={A:500,B:500,C:500,MH:250,MB:250,ABS:250,padel:750,crossfit:500,hockey:750,hiit:500,run:500};
 /* Menu par jour (0 = dimanche), sans poisson. Quantités pour une personne, poids crus. */
 const MENU={"1": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : poulet, riz, brocoli", "d": "150 g de blanc de poulet + 80 g de riz (poids cru) + 200 g de brocoli + 10 g d'huile d'olive. Poulet en dés à la poêle 8 à 10 min, riz et brocoli à l'eau ou à la vapeur.", "p": 44, "k": 595, "c": 70, "l": 14, "f": 6}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : omelette et salade", "d": "3 œufs + 60 g de jambon blanc + 60 g de pain complet + 200 g de salade et tomates + 5 g d'huile d'olive.", "p": 41, "k": 550, "c": 34, "l": 25, "f": 9}], "2": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : poulet, riz, brocoli", "d": "150 g de blanc de poulet + 80 g de riz (poids cru) + 200 g de brocoli + 10 g d'huile d'olive. Poulet en dés à la poêle 8 à 10 min, riz et brocoli à l'eau ou à la vapeur.", "p": 44, "k": 595, "c": 70, "l": 14, "f": 6}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : bœuf, pommes de terre, haricots verts", "d": "150 g de bœuf haché 5 % + 250 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive.", "p": 40, "k": 540, "c": 50, "l": 18, "f": 10}], "3": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : chili de bœuf", "d": "150 g de bœuf haché 5 % + 100 g de haricots rouges égouttés + 200 g de tomates concassées + 50 g de riz (cru) + 5 g d'huile. Fais revenir le bœuf, ajoute tomates, haricots et cumin, mijote 20 min.", "p": 46, "k": 590, "c": 64, "l": 14, "f": 11}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : dinde, semoule, légumes couscous", "d": "160 g de dinde + 65 g de semoule (cru) + 250 g de légumes à couscous (carotte, courgette, navet) + 8 g d'huile d'olive.", "p": 50, "k": 550, "c": 56, "l": 12, "f": 9}], "4": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : chili de bœuf", "d": "150 g de bœuf haché 5 % + 100 g de haricots rouges égouttés + 200 g de tomates concassées + 50 g de riz (cru) + 5 g d'huile. Fais revenir le bœuf, ajoute tomates, haricots et cumin, mijote 20 min.", "p": 46, "k": 590, "c": 64, "l": 14, "f": 11}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : pâtes bolognaise", "d": "130 g de bœuf haché 5 % + 70 g de pâtes (cru) + 150 g de tomates concassées + 100 g de courgettes + 5 g de parmesan + 5 g d'huile.", "p": 42, "k": 560, "c": 61, "l": 14, "f": 7}], "5": [{"n": "Petit-déj : skyr, pain complet, banane", "d": "250 g de skyr nature + 1 banane + 10 g de noix dans un bol, avec 60 g de pain complet et 10 g de miel à côté.", "p": 34, "k": 510, "c": 67, "l": 9, "f": 8}, {"n": "Midi : wraps à la dinde", "d": "2 wraps complets (60 g chacun) + 150 g de dinde grillée + 100 g de crudités + 50 g de fromage blanc 0 % + 15 g de feta. Fromage blanc, sel et citron pour la sauce.", "p": 54, "k": 625, "c": 66, "l": 14, "f": 8}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : filet mignon, patate douce, chou-fleur", "d": "160 g de filet mignon de porc + 250 g de patate douce + 200 g de chou-fleur + 8 g d'huile d'olive. Porc et patate douce au four, 180 °C, 30 min ; porc cuit à 70 °C à cœur.", "p": 42, "k": 530, "c": 56, "l": 14, "f": 12}], "6": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550, "c": 45, "l": 23, "f": 7}, {"n": "Midi : salade de lentilles et œufs", "d": "70 g de lentilles sèches (cuites 20 min à l'eau) + 2 œufs durs + 80 g de jambon blanc + 150 g de crudités + 8 g d'huile d'olive et vinaigre.", "p": 49, "k": 595, "c": 43, "l": 23, "f": 14}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : bœuf, pommes de terre, haricots verts", "d": "150 g de bœuf haché 5 % + 250 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive.", "p": 40, "k": 540, "c": 50, "l": 18, "f": 10}], "0": [{"n": "Petit-déj : œufs et pain complet", "d": "3 œufs brouillés dans 5 g d'huile d'olive + 50 g de pain complet + 150 g de fromage blanc 0 % + 1 pomme.", "p": 38, "k": 550, "c": 45, "l": 23, "f": 7}, {"n": "Midi : poulet rôti, pommes de terre", "d": "170 g de blanc de poulet sans peau + 300 g de pommes de terre + 200 g de haricots verts + 10 g d'huile d'olive. Pommes de terre au four, 200 °C, 40 min.", "p": 48, "k": 575, "c": 59, "l": 14, "f": 11}, {"n": "Collation : whey, lait, pomme", "d": "30 g de whey dans 250 ml de lait demi-écrémé + 1 pomme. À prendre vers 16 h, ou juste après la séance.", "p": 33, "k": 315, "c": 32, "l": 6, "f": 4}, {"n": "Soir : dinde, semoule, légumes couscous", "d": "160 g de dinde + 65 g de semoule (cru) + 250 g de légumes à couscous (carotte, courgette, navet) + 8 g d'huile d'olive.", "p": 50, "k": 550, "c": 56, "l": 12, "f": 9}]};
@@ -424,7 +432,7 @@ const BASE=[
 /* ===================== DONNÉES ===================== */
 const KEY="recompo-v1";
 const PLAN2={1:"A",2:"padel",3:"crossfit",4:"C",5:"crossfit",6:"rest",0:"ABS"};
-const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1},
+const DEF={settings:{prog:3,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1,rehab:true,rehabFrom:"2026-12-27"},
   workouts:{},renfort:{},acts:{},dayPlan:{},water:{},health:{},fat:{},scale:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}if(!d.settings.extra){if(o.settings.kRest===2000)o.settings.kRest=1900}o.settings.extra={...EXTRA,...(d.settings.extra||{})};return o}}catch(e){}return structuredClone(DEF)}
@@ -445,7 +453,7 @@ function phaseOf(w){
   return{n:"Progression : les 2 dernières répétitions sont dures",short:"Progression",rir:"garde 1 à 2 répétitions en réserve"};
 }
 /* avant planFrom, ce planning n'existait pas : seuls les jours faits comptent */
-const planOf=s=>db.dayPlan[s]||(s<db.settings.planFrom?"rest":db.settings.plan[parse(s).getDay()]||"rest");
+const planOf=s=>{if(db.dayPlan[s])return db.dayPlan[s];if(s<db.settings.planFrom)return"rest";const p=db.settings.plan[parse(s).getDay()]||"rest";return rehab()&&s>=db.settings.rehabFrom&&ACT[p]&&ACT[p].pause?"rest":p};
 function setPlan(k,a){const t=today();for(let d=db.settings.planFrom;d<t;d=addDays(d,1))if(!db.dayPlan[d])db.dayPlan[d]=planOf(d);db.settings.plan[k]=a;save()}
 function actOf(s){const w=db.workouts[s];if(w&&w.s)return w.s;return db.acts[s]||planOf(s)}
 function isDone(s){const w=db.workouts[s];if(w&&w.done)return true;return!!db.acts[s]}
@@ -551,7 +559,7 @@ function rToday(){
   </div>
   <div class="card"><h2>Rappels</h2><div class="small muted">
     • Épaule : serratus punch juste avant chaque poussée. Douleur maximum 3/10, revenue à la normale le lendemain.<br>
-    • Fessier sensible : pas de squat profond lourd, de sprint ni d'étirement forcé. Séance B en pause tant que ça tire.<br>
+    • ${rehab()?"Mode rééducation actif : padel, CrossFit, hockey, HIIT, course et exercices à risque sont masqués. Tu les retrouves dans Réglages quand ton kiné valide la reprise.":"Fessier sensible : pas de squat profond lourd, de sprint ni d'étirement forcé."}<br>
     • Hanche : pas de fentes bulgares ni de machine à abducteurs pour l'instant. Ne croise pas les jambes, dors avec un coussin entre les genoux.<br>
     • Créatine 3 à 5 g, chaque jour.</div></div>`;
   $("#app").innerHTML=html;
@@ -585,8 +593,8 @@ function rWorkout(){
     ${rec&&rec.s!==sess?`<div class="tip warn">Une autre séance (${h(SESSIONS[rec.s]?.n||rec.s)}) est déjà notée ce jour-là. Si tu remplis celle-ci, elle la remplacera.</div>`:""}
     ${rec&&rec.done&&rec.s===sess?`<div class="tip ok">✅ Séance terminée.</div>`:""}</div>`;
   if(wDate===today())html+=rfBlock();
-  if(S.warm.length)html+=`<div class="card"><h2>Échauffement</h2>${S.warm.map(id=>{const e=EX[id];return`<label class="check"><input type="checkbox" ${r.warm[id]?"checked":""} onchange="setWarm('${id}',this.checked)"><div><b>${h(e.n)}</b><div class="muted small">${e.t?Math.round(e.t/60)+" min":e.s+" × "+e.r[0]+(e.side?" par bras":"")} · ${h(e.eq)}</div><details class="small"><summary class="muted">Comment faire</summary><ol class="cues">${e.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details></div></label>`}).join("")}</div>`;
-  [...S.ex,...Object.keys(r.ex).filter(x=>EX[x]&&!S.ex.includes(x))].forEach(id=>html+=exCard(id,r));
+  if(S.warm.length)html+=`<div class="card"><h2>Échauffement</h2>${exList(S.warm).map(id=>{const e=EX[id];return`<label class="check"><input type="checkbox" ${r.warm[id]?"checked":""} onchange="setWarm('${id}',this.checked)"><div><b>${h(e.n)}</b><div class="muted small">${e.t?Math.round(e.t/60)+" min":e.s+" × "+e.r[0]+(e.side?" par bras":"")} · ${h(e.eq)}</div><details class="small"><summary class="muted">Comment faire</summary><ol class="cues">${e.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details></div></label>`}).join("")}</div>`;
+  [...exList(S.ex),...Object.keys(r.ex).filter(x=>EX[x]&&!exList(S.ex).includes(x)&&(!rehab()||!RH_OUT.includes(x)||r.ex[x].some(y=>y&&y.ok)))].forEach(id=>html+=exCard(id,r));
   html+=`<div class="card"><h2>Fin de séance</h2>
     <div class="small muted">Douleur maximale ressentie pendant la séance (0 = rien, 10 = insupportable)</div>
     <div class="pain"><span>Épaule</span><input type="range" min="0" max="10" value="${r.pain.sh??0}" oninput="setPain('sh',this.value)"><b id="p_sh">${r.pain.sh??0}/10</b></div>
@@ -1001,7 +1009,7 @@ function targets(d){const S=db.settings,A=dayActs(d),E=extraOf(d,A),x=E.x,k=S.kR
 function waterOf(d){return(db.water[d]||0)+(db.food[d]||[]).reduce((a,x)=>a+(x.w||0),0)}
 function addWater(d,ml){db.water[d]=Math.max(0,(db.water[d]||0)+ml);if(!db.water[d])delete db.water[d];save();const y=window.scrollY;render();window.scrollTo(0,y)}
 function waterBtns(d){return`<div class="row" style="margin-top:8px;gap:6px"><span style="font-size:20px">💧</span>${[[250,"+ 25 cl"],[330,"+ 33 cl"],[500,"+ 50 cl"]].map(([m,t])=>`<button class="btn sec small" style="flex:1" onclick="addWater('${d}',${m})">${t}</button>`).join("")}<button class="btn sec small" onclick="addWater('${d}',-250)" ${db.water[d]?"":"disabled"} aria-label="Retirer 25 cl">− 25</button></div>`}
-function dayType(d){const t=targets(d);return`<label class="f">Activité du jour</label><select style="width:100%" onchange="setDayPlan('${d}',this.value)">${Object.keys(ACT).map(a=>`<option value="${a}" ${planOf(d)===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select>
+function dayType(d){const t=targets(d);return`<label class="f">Activité du jour</label><select style="width:100%" onchange="setDayPlan('${d}',this.value)">${actKeys().map(a=>`<option value="${a}" ${planOf(d)===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select>
   <div class="muted small" style="margin:6px 0">${t.x?`Cible : ${db.settings.kRest} kcal + ${t.x} ${t.src==="watch"?"mesurées par ta montre":"pour "+t.A.map(a=>h(ACT[a].n)).join(" et ")}.`:`Jour sans sport : cible à ${t.k} kcal, avec moins de glucides.`}</div>`}
 /* Complète glucides (c), lipides (l), fibres (f) des repas notés avant leur ajout */
 let MAC=null;
@@ -1296,7 +1304,9 @@ function rSettings(){
   head("Réglages","");document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
   const S=db.settings,days=[[1,"Lundi"],[2,"Mardi"],[3,"Mercredi"],[4,"Jeudi"],[5,"Vendredi"],[6,"Samedi"],[0,"Dimanche"]];
   $("#app").innerHTML=`<div class="card"><h2>Semaine type</h2>
-    ${days.map(([k,n])=>`<div class="plan-row"><span>${n}</span><select onchange="setPlan(${k},this.value)">${Object.keys(ACT).map(a=>`<option value="${a}" ${S.plan[k]===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select></div>`).join("")}</div>
+    ${days.map(([k,n])=>`<div class="plan-row"><span>${n}</span><select onchange="setPlan(${k},this.value)">${actKeys().map(a=>`<option value="${a}" ${S.plan[k]===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select></div>`).join("")}</div>
+    <div class="card"><h2>Mode rééducation</h2>
+      <label class="check" style="border:0;padding:0"><input type="checkbox" ${S.rehab?"checked":""} onchange="db.settings.rehab=this.checked;if(this.checked)db.settings.rehabFrom=today();save();rSettings()"><div><b>Activé</b><div class="muted small">Masque le padel, le CrossFit, le hockey, le HIIT et la course (ces jours deviennent des jours de repos, avec le renfort), ainsi que le soulevé de terre jambes tendues, le goblet squat et la tenue valise. Le relevé de genoux devient un dead bug, le rameur une marche rapide. Rien n'est effacé : décoche pour tout retrouver quand ton kiné valide la reprise.</div></div></label></div>
     <div class="card"><h2>Programme</h2><label class="f">Date de début (semaine 1)</label><input type="date" value="${S.cycle}" style="width:100%" onchange="if(this.value){db.settings.cycle=this.value;save()}">
       <div class="muted small" style="margin-top:6px">Cycle de 12 semaines : semaines 1–2 apprentissage, semaine 8 décharge, puis ça recommence.</div></div>
     <div class="card"><h2>Cibles nutrition</h2>
@@ -1315,7 +1325,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2><div class="muted small">Tes données restent dans ton téléphone. Exporte-les toutes les 2 à 4 semaines vers Fichiers ou iCloud Drive. Les photos des machines ne sont pas incluses.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 16</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 17</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
