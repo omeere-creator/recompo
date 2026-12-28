@@ -5,6 +5,7 @@ Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
 ## Ce que fait l'app
 
 - **Aujourd'hui** : l'activité prévue selon la semaine type, la semaine du programme et sa phase, la régularité (séances de la semaine, semaines complètes d'affilée), les jauges nutrition, la pesée du matin et, le dimanche, le tour de taille.
+- **Design** : thème clair et aéré. L'écran Aujourd'hui montre d'abord la séance et le renfort (avec la série de jours d'affilée), puis un anneau des calories restantes avec les barres de protéines, glucides, lipides et eau.
 - **Compléments** : sur l'écran Aujourd'hui, une case à cocher par complément (créatine, magnésium, whey ; collagène + vitamine C à activer dans Réglages), avec le nombre de jours de créatine d'affilée.
 - **Séance** : 6 séances au choix.
   - Salle A : pectoraux, épaules, abdos (serratus punch, chest press, développé incliné, tirage vertical, élévations latérales, écarté poulie, crunch poulie).
