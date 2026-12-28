@@ -434,8 +434,8 @@ const KEY="recompo-v1";
 /* Semaine type depuis le 27/12/2026 : CrossFit collectif arrêté, séances seul sur les temps de midi libres
  (mercredi et vendredi soir pris par le football du fils, soirées souvent prises) */
 const PLAN2={1:"A",2:"padel",3:"rest",4:"B",5:"C",6:"rest",0:"ABS"};
-const DEF={settings:{prog:5,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1,rehab:true,rehabFrom:"2026-12-27"},
-  workouts:{},renfort:{},acts:{},dayPlan:{},water:{},health:{},fat:{},scale:{},food:{},weight:{},waist:{},custom:[]};
+const DEF={settings:{prog:5,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1,supps:{crea:true,mag:true,whey:true,coll:false},rehab:true,rehabFrom:"2026-12-27"},
+  workouts:{},renfort:{},supps:{},acts:{},dayPlan:{},water:{},health:{},fat:{},scale:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}if(!d.settings.extra){if(o.settings.kRest===2000)o.settings.kRest=1900}o.settings.extra={...EXTRA,...(d.settings.extra||{})};return o}}catch(e){}return structuredClone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Erreur d'enregistrement")}}
@@ -555,6 +555,7 @@ function rToday(){
     <div class="muted small" style="margin-bottom:4px">${targets(t).x?`${db.settings.kRest} kcal + ${targets(t).x} ${targets(t).src==="watch"?"mesurées par ta montre":"pour l'activité du jour"}`:"Jour sans sport : moins de calories et de glucides"}</div>${macroTable(t)}
     <button class="btn sec small" style="margin-top:10px" onclick="fDate=today();go('food')">Ajouter un aliment</button></div>
   ${nextMeal(t)}
+  ${suppCard()}
   ${healthCard()}
   <div class="card"><h2>Pesée du matin</h2>
     <div class="row"><input id="qw" type="number" inputmode="decimal" step="0.1" placeholder="kg, à jeun, après les toilettes" value="${wt??""}"><button class="btn small" onclick="saveW('qw','weight')">OK</button></div>
@@ -563,8 +564,7 @@ function rToday(){
   <div class="card"><h2>Rappels</h2><div class="small muted">
     • Épaule : serratus punch juste avant chaque poussée. Douleur maximum 3/10, revenue à la normale le lendemain.<br>
     • ${rehab()?"Mode rééducation actif : CrossFit, hockey, HIIT, course et exercices à risque sont masqués. Tu les retrouves dans Réglages quand ton kiné valide la reprise.":"Fessier sensible : pas de squat profond lourd, de sprint ni d'étirement forcé."}<br>
-    • Hanche : pas de fentes bulgares ni de machine à abducteurs pour l'instant. Ne croise pas les jambes, dors avec un coussin entre les genoux.<br>
-    • Créatine 3 à 5 g, chaque jour.</div></div>`;
+    • Hanche : pas de fentes bulgares ni de machine à abducteurs pour l'instant. Ne croise pas les jambes, dors avec un coussin entre les genoux.</div></div>`;
   $("#app").innerHTML=html;
 }
 function saveW(id,k){const v=num($("#"+id).value);const t=today();if(isNaN(v))delete db[k][t];else db[k][t]=v;save();toast("Enregistré")}
@@ -831,6 +831,23 @@ function rfSet(id,i){
   save();keepRender();
 }
 function rfFinish(){const R=rfDay(today());R.ok=!R.ok;R.ph=rfPh();save();timerStop();if(R.ok){toast("Renfort enregistré 💪");go("today")}else keepRender()}
+
+/* ===================== COMPLÉMENTS ===================== */
+const SUPP={
+  crea:{n:"Créatine",d:"3 à 5 g, chaque jour, à n'importe quelle heure (dans un verre d'eau ou le shaker)."},
+  mag:{n:"Magnésium",d:"La dose indiquée sur la boîte, de préférence le soir."},
+  whey:{n:"Protéines (whey)",d:"30 g. Note aussi la collation dans Nutrition pour compter les macros."},
+  coll:{n:"Collagène + vitamine C",d:"Environ 15 g avec de la vitamine C (un kiwi, une orange ou 50 mg), 30 à 60 min avant le renfort ou la séance."}
+};
+const suppOn=()=>Object.keys(SUPP).filter(k=>(db.settings.supps||{})[k]);
+function suppStreak(k){let n=0,d=today();if(!((db.supps[d]||{})[k]))d=addDays(d,-1);while((db.supps[d]||{})[k]){n++;d=addDays(d,-1)}return n}
+function suppCard(){
+  const L=suppOn();if(!L.length)return"";const t=today(),S=db.supps[t]||{},c=suppStreak("crea");
+  return`<div class="card"><h2>Compléments du jour</h2>${L.map(k=>`<label class="check"><input type="checkbox" ${S[k]?"checked":""} onchange="setSupp('${k}',this.checked)"><div><b>${h(SUPP[k].n)}</b><div class="muted small">${h(SUPP[k].d)}</div></div></label>`).join("")}
+    ${L.includes("crea")&&c?`<div class="muted small" style="margin-top:6px">Créatine : ${c} jour${c>1?"s":""} d'affilée.</div>`:""}</div>`;
+}
+function setSupp(k,v){const t=today();db.supps[t]=db.supps[t]||{};if(v)db.supps[t][k]=true;else delete db.supps[t][k];save();keepRender()}
+function setSuppOn(k,v){db.settings.supps={...(db.settings.supps||{}),[k]:v};save()}
 
 /* ===================== CALENDRIER ===================== */
 function rCal(){
@@ -1353,6 +1370,7 @@ function rSettings(){
     ${days.map(([k,n])=>`<div class="plan-row"><span>${n}</span><select onchange="setPlan(${k},this.value)">${actKeys().map(a=>`<option value="${a}" ${S.plan[k]===a?"selected":""}>${ACT[a].e} ${h(ACT[a].n)}</option>`).join("")}</select></div>`).join("")}</div>
     <div class="card"><h2>Mode rééducation</h2>
       <label class="check" style="border:0;padding:0"><input type="checkbox" ${S.rehab?"checked":""} onchange="db.settings.rehab=this.checked;if(this.checked)db.settings.rehabFrom=today();save();rSettings()"><div><b>Activé</b><div class="muted small">Masque le CrossFit, le hockey, le HIIT et la course (ces jours deviennent des jours de repos, avec le renfort), ainsi que le soulevé de terre jambes tendues, le goblet squat et la tenue valise. Le relevé de genoux devient un dead bug, le rameur une marche rapide. Rien n'est effacé : décoche pour tout retrouver quand ton kiné valide la reprise.</div></div></label></div>
+    <div class="card"><h2>Compléments à cocher chaque jour</h2>${Object.keys(SUPP).map(k=>`<label class="check"><input type="checkbox" ${(S.supps||{})[k]?"checked":""} onchange="setSuppOn('${k}',this.checked)"><div><b>${h(SUPP[k].n)}</b></div></label>`).join("")}</div>
     <div class="card"><h2>Programme</h2><label class="f">Date de début (semaine 1)</label><input type="date" value="${S.cycle}" style="width:100%" onchange="if(this.value){db.settings.cycle=this.value;save()}">
       <div class="muted small" style="margin-top:6px">Cycle de 12 semaines : semaines 1–2 apprentissage, semaine 8 décharge, puis ça recommence.</div></div>
     <div class="card"><h2>Cibles nutrition</h2>
@@ -1371,7 +1389,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 20</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 21</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
