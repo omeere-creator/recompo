@@ -308,6 +308,23 @@ const SESSIONS = {
   MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]},
   ABS:{n:"Maison — haut + abdos",place:"Maison",dur:"40 min",warm:[],ex:["scap_push","trx_push","trx_row","db_row","db_hammer","dead_bug","rev_crunch","plank"]}
 };
+/* ===== Échauffements variés : 2 versions par séance, qui alternent chaque semaine ===== */
+Object.assign(EX,{
+  elliptical:{n:"Vélo elliptique",cat:"body",eq:"Vélo elliptique, résistance faible",s:1,t:300,rest:0,noKg:1,cue:["5 minutes à rythme facile, tu dois pouvoir parler.","Pousse et tire aussi avec les bras, buste droit.","Pas de selle : rien n'appuie sur la fesse ni le périnée."],q:"vélo elliptique salle de sport"},
+  arm_bike:{n:"Ergomètre à bras",cat:"body",eq:"Ergomètre à bras (arm bike), assis ou debout. Sinon : marche rapide",s:1,t:240,rest:0,noKg:1,cue:["4 minutes, 2 en avant puis 2 en arrière, résistance légère.","Épaules basses, loin des oreilles.","Debout si l'appareil le permet, pour ne pas rester assis."],q:"arm ergometer upper body bike"},
+  band_pull:{n:"Écartés à l'élastique (band pull-apart)",cat:"band",eq:"Élastique léger tenu à deux mains",s:2,r:[15,15],rest:30,noKg:1,act:1,cue:["Debout, bras tendus devant toi à hauteur d'épaule, mains écartées de la largeur des épaules.","Écarte les bras jusqu'à ce que l'élastique touche la poitrine, en serrant les omoplates.","Reviens lentement. Épaules basses, sans cambrer."],q:"band pull apart"},
+  wall_slide:{n:"Glissés au mur",cat:"wall",eq:"Un mur",s:2,r:[10,10],rest:30,noKg:1,act:1,cue:["Dos, tête et bassin contre le mur, pieds à une trentaine de centimètres du mur.","Avant-bras contre le mur, coudes pliés à 90° à hauteur d'épaule.","Fais glisser les bras vers le haut sans que les avant-bras ni le bas du dos ne quittent le mur, puis redescends.","Rentre légèrement le ventre pour ne pas cambrer."],q:"wall slide exercice épaule"},
+  open_book:{n:"Livre ouvert (rotation du haut du dos)",cat:"body",eq:"Tapis, un coussin sous la tête",s:1,r:[8,8],side:1,rest:0,noKg:1,act:1,cue:["Couché sur le côté droit, hanches et genoux pliés à 90°, bras tendus devant toi, paumes l'une sur l'autre.","Ouvre le bras du dessus vers l'arrière en suivant ta main des yeux, comme un livre qui s'ouvre.","Les genoux restent collés : seul le haut du dos tourne. Reviens, puis fais l'autre côté."],q:"open book thoracic rotation"},
+  bridge_w:{n:"Pont fessier (activation)",cat:"body",eq:"Tapis",s:2,r:[12,12],rest:30,noKg:1,act:1,cue:["Sur le dos, genoux pliés, pieds à plat écartés de la largeur du bassin.","Bascule le bassin pour plaquer le bas du dos, serre les fessiers et monte jusqu'à l'alignement épaules – hanches – genoux, sans cambrer.","Tiens 2 secondes en haut, redescends lentement."],q:"glute bridge"},
+  leg_swing:{n:"Balanciers de jambe",cat:"body",eq:"Debout, une main sur un mur ou un appareil",s:1,r:[12,12],side:1,rest:0,noKg:1,act:1,cue:["De profil au mur, balance doucement la jambe extérieure d'avant en arrière, genou souple.","Amplitude petite au début, puis moyenne. Le buste reste droit et le dos ne se creuse pas quand la jambe part en arrière.","Fais l'autre jambe."],q:"leg swings hip warm up"}
+});
+const WARM={
+  A:[["walk","ext_rot","band_pull","scap_push"],["elliptical","open_book","face_pull_w","wall_slide"]],
+  C:[["elliptical","ext_rot","y_raise","band_pull"],["walk","open_book","face_pull_w","scap_push"]],
+  D:[["arm_bike","wall_slide","ext_rot","face_pull_w"],["walk","band_pull","y_raise","open_book"]],
+  B:[["walk","bridge_w","leg_swing"],["elliptical","bridge_w","open_book"]]
+};
+const warmOf=(k,d)=>WARM[k]?WARM[k][(weekOf(d)||0)%2]:SESSIONS[k].warm;
 const ACT = {
   A:{n:"Séance A — Haut du corps 1",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Haut du corps 2",e:"🏋️",train:1},D:{n:"Séance D — Haut du corps 3",e:"🏋️",train:1},
   MH:{n:"Maison — haut (20 min)",e:"🏠",train:1},MB:{n:"Maison — bas (20 min)",e:"🏠",train:1},
@@ -685,19 +702,28 @@ function streak(){
 /* ===================== SÉANCE ===================== */
 function rWorkout(){
   const rec=db.workouts[wDate];
-  let sess=wSess||(rec&&rec.s)||(SESSIONS[planOf(wDate)]?planOf(wDate):"A");
+  let sess=wSess||(rec&&rec.s)||(SESSIONS[planOf(wDate)]?planOf(wDate):"rest");
   wSess=sess;
-  const S=SESSIONS[sess],w=weekOf(wDate),ph=phaseOf(w);
+  const w=weekOf(wDate),ph=phaseOf(w);
   head("Séance",fmt(wDate,true));
+  const seg=`<div class="seg" style="margin-top:10px"><button class="${sess==="rest"?"on":""}" onclick="wSess='rest';rWorkout()">${SESSIONS[planOf(wDate)]?"Repos":ACT[planOf(wDate)].e+" "+h(ACT[planOf(wDate)].n.split(" (")[0])}</button>${Object.keys(SESSIONS).map(k=>`<button class="${k===sess?"on":""}" onclick="wSess='${k}';rWorkout()">${k.length===1?"Salle "+k:({MH:"Maison haut",MB:"Maison bas",ABS:"Maison haut + abdos"})[k]}</button>`).join("")}</div>`;
+  if(sess==="rest"){const p=planOf(wDate);
+    let html=`<div class="card"><div class="row"><button class="btn sec small" onclick="wNav(-1)">‹</button><b style="flex:1;text-align:center">${fmt(wDate)}</b><button class="btn sec small" onclick="wNav(1)">›</button></div>${seg}
+      <div style="margin-top:12px"><b>${p==="rest"?"Jour de repos":ACT[p].e+" "+h(ACT[p].n)}</b></div>
+      <div class="muted small">${p==="rest"?"Pas de séance de musculation prévue. Le renfort de la hanche, et une bonne marche si tu as le temps.":"Pas de séance de musculation prévue ce jour-là."} Pour faire quand même une séance, choisis-la au-dessus.</div></div>`;
+    if(wDate===today())html+=rfBlock();
+    $("#app").innerHTML=html;return}
+  const S=SESSIONS[sess];
   const r=rec&&rec.s===sess?rec:{s:sess,warm:{},ex:{},pain:{}};
   let html=`<div class="card"><div class="row"><button class="btn sec small" onclick="wNav(-1)">‹</button><b style="flex:1;text-align:center">${fmt(wDate)}</b><button class="btn sec small" onclick="wNav(1)">›</button></div>
-    <div class="seg" style="margin-top:10px">${Object.keys(SESSIONS).map(k=>`<button class="${k===sess?"on":""}" onclick="wSess='${k}';rWorkout()">${k.length===1?"Salle "+k:({MH:"Maison haut",MB:"Maison bas",ABS:"Maison abdos"})[k]}</button>`).join("")}</div>
+    ${seg}
     <div style="margin-top:10px"><b>${h(S.n)}</b> <span class="muted small">· ${S.place} · ${S.dur}</span></div>
     <div class="muted small">${w>0?"Semaine "+w+" · ":""}${h(ph.n)}${ph.rir?" · "+ph.rir:""}</div>
     ${rec&&rec.s!==sess?`<div class="tip warn">Une autre séance (${h(SESSIONS[rec.s]?.n||rec.s)}) est déjà notée ce jour-là. Si tu remplis celle-ci, elle la remplacera.</div>`:""}
     ${rec&&rec.done&&rec.s===sess?`<div class="tip ok">✅ Séance terminée.</div>`:""}</div>`;
   if(wDate===today())html+=rfBlock();
-  if(S.warm.length)html+=`<div class="card"><h2>Échauffement</h2>${exList(S.warm).map(id=>{const e=EX[id];return`<label class="check"><input type="checkbox" ${r.warm[id]?"checked":""} onchange="setWarm('${id}',this.checked)"><div><b>${h(e.n)}</b><div class="muted small">${e.t?Math.round(e.t/60)+" min":e.s+" × "+e.r[0]+(e.side?" par bras":"")} · ${h(e.eq)}</div><details class="small"><summary class="muted">Comment faire</summary><ol class="cues">${e.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details></div></label>`}).join("")}</div>`;
+  const WU=exList(warmOf(sess,wDate));
+  if(WU.length)html+=`<div class="card"><h2>Échauffement <span class="muted small" style="font-weight:400">· version ${(weekOf(wDate)||0)%2+1} sur 2, change chaque semaine</span></h2>${WU.map(id=>{const e=EX[id];return`<label class="check"><input type="checkbox" ${r.warm[id]?"checked":""} onchange="setWarm('${id}',this.checked)"><div><b>${h(e.n)}</b><div class="muted small">${e.t?Math.round(e.t/60)+" min":e.s+" × "+e.r[0]+(e.side?" par bras":"")} · ${h(e.eq)}</div><details class="small"><summary class="muted">Comment faire</summary><ol class="cues">${e.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details></div></label>`}).join("")}</div>`;
   [...exList(S.ex),...Object.keys(r.ex).filter(x=>EX[x]&&!exList(S.ex).includes(x)&&(!rehab()||!RH_OUT.includes(x)||r.ex[x].some(y=>y&&y.ok)))].forEach(id=>html+=exCard(id,r));
   html+=`<div class="card"><h2>Fin de séance</h2>
     <div class="small muted">Douleur maximale ressentie pendant la séance (0 = rien, 10 = insupportable)</div>
@@ -1493,7 +1519,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 25</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 26</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}

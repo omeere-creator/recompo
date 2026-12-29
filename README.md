@@ -6,6 +6,8 @@ Application web (PWA) de suivi musculation et nutrition, installable sur iPhone.
 
 - **Aujourd'hui** : l'activité prévue selon la semaine type, la semaine du programme et sa phase, la régularité (séances de la semaine, semaines complètes d'affilée), les jauges nutrition, la pesée du matin et, le dimanche, le tour de taille.
 - **Programme haut du corps** : 3 séances en salle par semaine. A (lundi) : chest press, tirage vertical, développé incliné, tirage horizontal, élévations latérales, curl marteau + triceps poulie, crunch poulie. C (mercredi) : tractions assistées, landmine press, rowing appui poitrine, écarté poulie, élévation latérale poulie, oiseau, curl marteau + triceps poulie, relevé de genoux. D (vendredi) : tirage horizontal, écarté poulie, élévations latérales, face pull, curl marteau + triceps poulie, crunch poulie, relevé de genoux.
+- **Échauffements** : deux versions par séance, qui alternent chaque semaine (marche, vélo elliptique ou ergomètre à bras, puis activation des épaules, du haut du dos ou des fessiers selon la séance).
+- **Jours de repos** : dans l'onglet Séance, un jour sans séance prévue affiche « Repos » (ou le padel) au lieu d'une séance par défaut.
 - **Design** : thème clair et aéré. L'écran Aujourd'hui montre d'abord la séance et le renfort (avec la série de jours d'affilée), puis un anneau des calories restantes avec les barres de protéines, glucides, lipides et eau.
 - **Compléments** : sur l'écran Aujourd'hui, une case à cocher par complément (créatine, magnésium, whey ; collagène + vitamine C à activer dans Réglages), avec le nombre de jours de créatine d'affilée.
 - **Séance** : 6 séances au choix.
