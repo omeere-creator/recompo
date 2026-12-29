@@ -299,17 +299,18 @@ const EX = {
 
 const WARMUP_GYM=["rower","ext_rot","face_pull_w","y_raise"];
 const SESSIONS = {
-  A:{n:"Pectoraux + épaules + abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","chest_press","incline_db","lat_pull","lat_raise","cable_fly","cable_crunch"]},
+  /* Haut du corps 2 fois par semaine (A + C) + dimanche maison : ~15 séries/sem. pecs, ~18 dos, ~9 biceps, ~6 triceps en direct */
+  A:{n:"Haut 1 — pecs, dos, bras, abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","chest_press","lat_pull","incline_db","seated_row","lat_raise","hammer","tri","cable_crunch"]},
   B:{n:"Bas du corps + fessiers",place:"Salle",dur:"50 min",warm:["rower"],ex:["iso_hip","leg_press","hip_thrust","rdl","leg_curl","pallof","calf"]},
-  C:{n:"Épaules + dos + abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","shoulder_press","chest_row","cable_raise","rear_fly","cable_fly","knee_raise"]},
+  C:{n:"Haut 2 — dos, épaules, pecs, bras",place:"Salle",dur:"65 min",warm:WARMUP_GYM,ex:["serratus","assist_pull","landmine","chest_row","cable_fly","cable_raise","rear_fly","hammer","tri","knee_raise"]},
   MH:{n:"Maison — haut",place:"Maison",dur:"20 min",warm:[],ex:["scap_push","trx_row","trx_push","db_row","trx_y","db_hammer"]},
   MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]},
-  ABS:{n:"Maison — abdos + hanche",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","scap_push","dead_bug","rev_crunch","suitcase","plank"]}
+  ABS:{n:"Maison — haut + abdos",place:"Maison",dur:"40 min",warm:[],ex:["scap_push","trx_push","trx_row","db_row","db_hammer","dead_bug","rev_crunch","plank"]}
 };
 const ACT = {
-  A:{n:"Séance A — Pecs, épaules, abdos",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Épaules, dos, abdos",e:"🏋️",train:1},
+  A:{n:"Séance A — Haut du corps 1",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Haut du corps 2",e:"🏋️",train:1},
   MH:{n:"Maison — haut (20 min)",e:"🏠",train:1},MB:{n:"Maison — bas (20 min)",e:"🏠",train:1},
-  ABS:{n:"Maison — abdos + hanche (20 min)",e:"🧘",train:1},
+  ABS:{n:"Maison — haut + abdos (40 min)",e:"🏠",train:1},
   padel:{n:"Padel",e:"🎾"},crossfit:{n:"CrossFit",e:"💥",pause:1},
   hockey:{n:"Hockey",e:"🏑",pause:1},hiit:{n:"Cours HIIT",e:"🔥",pause:1},run:{n:"Course à pied",e:"🏃",pause:1},rest:{n:"Repos",e:"😴"}
 };
@@ -1491,7 +1492,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 22</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 23</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
