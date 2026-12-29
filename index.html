@@ -299,16 +299,17 @@ const EX = {
 
 const WARMUP_GYM=["rower","ext_rot","face_pull_w","y_raise"];
 const SESSIONS = {
-  /* Haut du corps 2 fois par semaine (A + C) + dimanche maison : ~15 séries/sem. pecs, ~18 dos, ~9 biceps, ~6 triceps en direct */
+  /* Haut du corps 3 fois par semaine en salle (A lundi, C mercredi, D vendredi) : ~15 séries/sem. pecs, ~15 dos, ~9 biceps et ~9 triceps en direct, ~9 épaules latérales, abdos 3 fois */
   A:{n:"Haut 1 — pecs, dos, bras, abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","chest_press","lat_pull","incline_db","seated_row","lat_raise","hammer","tri","cable_crunch"]},
   B:{n:"Bas du corps + fessiers",place:"Salle",dur:"50 min",warm:["rower"],ex:["iso_hip","leg_press","hip_thrust","rdl","leg_curl","pallof","calf"]},
   C:{n:"Haut 2 — dos, épaules, pecs, bras",place:"Salle",dur:"65 min",warm:WARMUP_GYM,ex:["serratus","assist_pull","landmine","chest_row","cable_fly","cable_raise","rear_fly","hammer","tri","knee_raise"]},
+  D:{n:"Haut 3 — épaules, bras, abdos",place:"Salle",dur:"50 min",warm:WARMUP_GYM,ex:["serratus","seated_row","cable_fly","lat_raise","face_pull","hammer","tri","cable_crunch","knee_raise"]},
   MH:{n:"Maison — haut",place:"Maison",dur:"20 min",warm:[],ex:["scap_push","trx_row","trx_push","db_row","trx_y","db_hammer"]},
   MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]},
   ABS:{n:"Maison — haut + abdos",place:"Maison",dur:"40 min",warm:[],ex:["scap_push","trx_push","trx_row","db_row","db_hammer","dead_bug","rev_crunch","plank"]}
 };
 const ACT = {
-  A:{n:"Séance A — Haut du corps 1",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Haut du corps 2",e:"🏋️",train:1},
+  A:{n:"Séance A — Haut du corps 1",e:"🏋️",train:1},B:{n:"Séance B — Bas + fessiers",e:"🏋️",train:1},C:{n:"Séance C — Haut du corps 2",e:"🏋️",train:1},D:{n:"Séance D — Haut du corps 3",e:"🏋️",train:1},
   MH:{n:"Maison — haut (20 min)",e:"🏠",train:1},MB:{n:"Maison — bas (20 min)",e:"🏠",train:1},
   ABS:{n:"Maison — haut + abdos (40 min)",e:"🏠",train:1},
   padel:{n:"Padel",e:"🎾"},crossfit:{n:"CrossFit",e:"💥",pause:1},
@@ -518,8 +519,8 @@ const BASE=[
 const KEY="recompo-v1";
 /* Semaine type depuis le 27/12/2026 : CrossFit collectif arrêté, séances seul sur les temps de midi libres
  (mercredi et vendredi soir pris par le football du fils, soirées souvent prises) */
-const PLAN2={1:"A",2:"padel",3:"rest",4:"B",5:"C",6:"rest",0:"ABS"};
-const DEF={settings:{prog:5,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1,supps:{crea:true,mag:true,whey:true,coll:false},rehab:true,rehabFrom:"2026-12-27"},
+const PLAN2={1:"A",2:"padel",3:"C",4:"B",5:"D",6:"rest",0:"rest"};
+const DEF={settings:{prog:6,start:"2026-11-09",cycle:"2026-12-21",planFrom:"2026-12-22",plan:{...PLAN2},kRest:1900,extra:{...EXTRA},water:2000,protein:140,rPh:1,supps:{crea:true,mag:true,whey:true,coll:false},rehab:true,rehabFrom:"2026-12-27"},
   workouts:{},renfort:{},supps:{},acts:{},dayPlan:{},water:{},health:{},fat:{},scale:{},food:{},weight:{},waist:{},custom:[]};
 let db=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const o=Object.assign(structuredClone(DEF),d);o.settings=Object.assign(structuredClone(DEF.settings),d.settings);if(!(d.settings.prog>=3)){o.settings.plan={...PLAN2};if(!d.settings.cycle)o.settings.cycle="2026-12-21";o.settings.prog=3}if(!d.settings.extra){if(o.settings.kRest===2000)o.settings.kRest=1900}o.settings.extra={...EXTRA,...(d.settings.extra||{})};return o}}catch(e){}return structuredClone(DEF)}
@@ -629,7 +630,6 @@ function rToday(){
       p==="rest"?`<div class="muted small">Jour de repos : le renfort, et une bonne marche si tu as le temps.</div>`:
       `<button class="btn" onclick="markAct('${t}',true)">Marquer comme fait</button>`}
     ${p==="padel"&&rehab()?`<div class="tip warn">Padel pendant la rééducation : pas de smash ni de balle haute en cambrant, ne plonge pas sur les balles basses, joue court. Arrête au premier signe de douleur dans la fesse ou la hanche, pas à la fin du match.</div>`:""}
-    ${!done&&a.train&&SESSIONS[p].place==="Salle"?`<button class="btn ghost" style="margin-top:8px" onclick="openSession('${t}','${p==="B"?"MB":"MH"}')">Pas le temps d'aller à la salle : version maison 20 min</button>`:""}
   </div>
   ${rfTodayCard()}
   ${heroCard(t)}
@@ -1492,7 +1492,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 23</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 24</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
@@ -1510,6 +1510,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today()!=
   const P=db.settings.plan;if(P[3]==="crossfit")P[3]="B";if(P[5]==="crossfit")P[5]="MB";db.settings.prog=4;save()})();
 (function migrate5(){if(db.settings.prog>=5)return;const t=today();for(let d=db.settings.planFrom;d<t;d=addDays(d,1))if(!db.dayPlan[d])db.dayPlan[d]=planOf(d);
   db.settings.plan={...PLAN2};db.settings.prog=5;save()})();
+(function migrate6(){if(db.settings.prog>=6)return;const t=today();for(let d=db.settings.planFrom;d<t;d=addDays(d,1))if(!db.dayPlan[d])db.dayPlan[d]=planOf(d);
+  db.settings.plan={...PLAN2};db.settings.prog=6;save()})();
 go("today");autoSync().then(()=>autoBackup());
 </script>
 </body>
