@@ -855,6 +855,20 @@ const RF={
     "Fais 10 petits pas vers la gauche sans que les pieds se rapprochent complètement : la bande reste tendue.",
     "Les orteils restent orientés vers l'avant, le buste ne se balance pas.",
     "Reviens avec 10 pas vers la droite."],q:"lateral band walk"},
+  bird_dog:{n:"Bird dog",cat:"body",eq:"Tapis",s:3,r:[6,6],side:1,rest:45,cue:[
+    "À quatre pattes : mains sous les épaules, genoux sous les hanches, dos plat comme une table.",
+    "Rentre légèrement le ventre. Le dos ne doit ni se creuser ni s'arrondir pendant tout l'exercice.",
+    "Tends lentement le bras droit vers l'avant et la jambe gauche vers l'arrière, jusqu'à l'horizontale seulement : ne monte pas la jambe plus haut, sinon tu cambres.",
+    "Tiens 3 secondes, le bassin bien horizontal, sans basculer. Reviens, puis fais bras gauche et jambe droite. Un aller-retour de chaque côté = 1 répétition."],q:"bird dog exercise"},
+  side_plank_k:{n:"Gainage latéral sur les genoux",cat:"body",eq:"Tapis",s:3,t:25,side:1,rest:45,cue:[
+    "Couché sur le côté, en appui sur l'avant-bras, coude juste sous l'épaule. Genoux pliés à 90°, pieds derrière toi.",
+    "Soulève le bassin jusqu'à ce que la tête, les hanches et les genoux soient alignés. Le poids repose sur l'avant-bras et le genou, pas sur la hanche.",
+    "Ne laisse pas le bassin partir vers l'arrière ni retomber. Respire normalement.",
+    "Tiens 20 à 30 secondes, puis change de côté. Fais les deux côtés : le gauche travaille quand tu es en appui sur le côté droit, et inversement."],q:"side plank on knees"},
+  side_plank_f:{n:"Gainage latéral sur les pieds",cat:"body",eq:"Tapis",s:3,t:30,side:1,rest:45,cue:[
+    "En appui sur l'avant-bras, coude sous l'épaule, jambes tendues, pieds l'un sur l'autre (ou l'un devant l'autre, plus facile).",
+    "Soulève le bassin jusqu'à l'alignement tête – hanches – pieds, sans qu'il parte vers l'arrière.",
+    "Tiens 30 secondes de chaque côté. Trop dur : reviens sur les genoux."],q:"side plank"},
   balance:{n:"Équilibre sur une jambe sur coussin",cat:"body",eq:"Un coussin ferme ou un oreiller plié",s:3,t:30,side:1,rest:30,cue:[
     "Debout sur le coussin sur la jambe gauche, genou légèrement fléchi.",
     "Garde le bassin horizontal, sans le laisser descendre du côté de la jambe levée.",
@@ -862,9 +876,9 @@ const RF={
     "Trop facile : ferme les yeux ou tourne lentement la tête de gauche à droite."],q:"single leg balance pillow"}
 };
 const RPH={
-  1:{n:"Calmer et poser la base",when:"Tous les jours.",dates:"Jusqu'au 10 janvier",ex:["iso_abd","bridge_hold","dead_bug_r","breath"]},
-  2:{n:"Renforcer",when:"Un jour sur deux. Les autres jours, fais la phase 1.",dates:"Du 11 au 24 janvier",ex:["iso_abd","sl_bridge","side_abd","clam","hip_hike","pallof_b","wall_sit"]},
-  3:{n:"Préparer le ski",when:"Un jour sur deux. Les autres jours, fais la phase 1. Réduis le volume les 3 à 4 derniers jours avant le départ.",dates:"Du 25 janvier au départ",ex:["iso_abd","wall_sit60","lat_lunge","box_squat","band_walk","balance","pallof_b"]}
+  1:{n:"Calmer et poser la base",when:"Tous les jours.",dates:"Jusqu'au 10 janvier",ex:["iso_abd","bridge_hold","dead_bug_r","bird_dog","breath"]},
+  2:{n:"Renforcer",when:"Un jour sur deux. Les autres jours, fais la phase 1.",dates:"Du 11 au 24 janvier",ex:["iso_abd","sl_bridge","side_abd","clam","hip_hike","side_plank_k","pallof_b","wall_sit"]},
+  3:{n:"Préparer le ski",when:"Un jour sur deux. Les autres jours, fais la phase 1. Réduis le volume les 3 à 4 derniers jours avant le départ.",dates:"Du 25 janvier au départ",ex:["iso_abd","wall_sit60","lat_lunge","box_squat","band_walk","balance","side_plank_f","pallof_b"]}
 };
 let rfShow=null; // phase affichée (par défaut : la phase en cours)
 const rfDay=d=>db.renfort[d]=db.renfort[d]||{sets:{}};
@@ -1521,7 +1535,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 27</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 28</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
