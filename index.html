@@ -300,10 +300,10 @@ const EX = {
 const WARMUP_GYM=["rower","ext_rot","face_pull_w","y_raise"];
 const SESSIONS = {
   /* Haut du corps 3 fois par semaine en salle (A lundi, C mercredi, D vendredi) : ~15 séries/sem. pecs, ~15 dos, ~9 biceps et ~9 triceps en direct, ~9 épaules latérales, abdos 3 fois */
-  A:{n:"Haut 1 — pecs, dos, bras, abdos",place:"Salle",dur:"60 min",warm:WARMUP_GYM,ex:["serratus","chest_press","lat_pull","incline_db","seated_row","lat_raise","hammer","tri","cable_crunch"]},
+  A:{n:"Haut 1 — pecs, dos, bras, abdos + cardio intervalles",place:"Salle",dur:"80 min",warm:WARMUP_GYM,ex:["serratus","chest_press","lat_pull","incline_db","seated_row","lat_raise","hammer","tri","cable_crunch","ell_int"]},
   B:{n:"Bas du corps + fessiers",place:"Salle",dur:"50 min",warm:["rower"],ex:["iso_hip","leg_press","hip_thrust","rdl","leg_curl","pallof","calf"]},
   C:{n:"Haut 2 — dos, épaules, pecs, bras",place:"Salle",dur:"65 min",warm:WARMUP_GYM,ex:["serratus","assist_pull","landmine","chest_row","cable_fly","cable_raise","rear_fly","hammer","tri","knee_raise"]},
-  D:{n:"Haut 3 — épaules, bras, abdos",place:"Salle",dur:"50 min",warm:WARMUP_GYM,ex:["serratus","seated_row","cable_fly","lat_raise","face_pull","hammer","tri","cable_crunch","knee_raise"]},
+  D:{n:"Haut 3 — épaules, bras, abdos + cardio endurance",place:"Salle",dur:"75 min",warm:WARMUP_GYM,ex:["serratus","seated_row","cable_fly","lat_raise","face_pull","hammer","tri","cable_crunch","knee_raise","ell_z2"]},
   MH:{n:"Maison — haut",place:"Maison",dur:"20 min",warm:[],ex:["scap_push","trx_row","trx_push","db_row","trx_y","db_hammer"]},
   MB:{n:"Maison — bas",place:"Maison",dur:"20 min",warm:[],ex:["iso_hip","goblet","kb_rdl","floor_thrust","trx_curl","plank"]},
   ABS:{n:"Maison — haut + abdos",place:"Maison",dur:"40 min",warm:[],ex:["scap_push","trx_push","trx_row","db_row","db_hammer","dead_bug","rev_crunch","plank"]}
@@ -315,6 +315,8 @@ Object.assign(EX,{
   band_pull:{n:"Écartés à l'élastique (band pull-apart)",cat:"band",eq:"Élastique léger tenu à deux mains",s:2,r:[15,15],rest:30,noKg:1,act:1,cue:["Debout, bras tendus devant toi à hauteur d'épaule, mains écartées de la largeur des épaules.","Écarte les bras jusqu'à ce que l'élastique touche la poitrine, en serrant les omoplates.","Reviens lentement. Épaules basses, sans cambrer."],q:"band pull apart"},
   wall_slide:{n:"Glissés au mur",cat:"wall",eq:"Un mur",s:2,r:[10,10],rest:30,noKg:1,act:1,cue:["Dos, tête et bassin contre le mur, pieds à une trentaine de centimètres du mur.","Avant-bras contre le mur, coudes pliés à 90° à hauteur d'épaule.","Fais glisser les bras vers le haut sans que les avant-bras ni le bas du dos ne quittent le mur, puis redescends.","Rentre légèrement le ventre pour ne pas cambrer."],q:"wall slide exercice épaule"},
   open_book:{n:"Livre ouvert (rotation du haut du dos)",cat:"body",eq:"Tapis, un coussin sous la tête",s:1,r:[8,8],side:1,rest:0,noKg:1,act:1,cue:["Couché sur le côté droit, hanches et genoux pliés à 90°, bras tendus devant toi, paumes l'une sur l'autre.","Ouvre le bras du dessus vers l'arrière en suivant ta main des yeux, comme un livre qui s'ouvre.","Les genoux restent collés : seul le haut du dos tourne. Reviens, puis fais l'autre côté."],q:"open book thoracic rotation"},
+  ell_z2:{n:"Cardio endurance — vélo elliptique",cat:"body",eq:"Vélo elliptique",s:1,t:1500,rest:0,noKg:1,cue:["25 minutes à un rythme où tu peux encore parler en phrases complètes (environ 6 sur 10 d'effort).","Résistance moyenne, cadence régulière, buste droit, en poussant aussi avec les bras.","Si la hanche dépasse 3 sur 10, baisse la résistance ou raccourcis à 15 minutes.","Touche ⏱ pour lancer le minuteur."],q:"vélo elliptique endurance"},
+  ell_int:{n:"Cardio intervalles — vélo elliptique",cat:"body",eq:"Vélo elliptique",s:8,t:30,rest:90,noKg:1,cue:["Commence par 3 minutes faciles.","Chaque intervalle : 30 secondes rapides (cadence élevée, résistance moyenne, environ 8 sur 10 d'effort), puis 90 secondes lentes.","Touche ⏱ pour les 30 secondes, puis ✓ : les 90 secondes de récupération démarrent seules.","Finis par 2 minutes faciles. Si la hanche dépasse 3 sur 10, arrête les intervalles et termine à rythme facile."],q:"elliptical interval training"},
   bridge_w:{n:"Pont fessier (activation)",cat:"body",eq:"Tapis",s:2,r:[12,12],rest:30,noKg:1,act:1,cue:["Sur le dos, genoux pliés, pieds à plat écartés de la largeur du bassin.","Bascule le bassin pour plaquer le bas du dos, serre les fessiers et monte jusqu'à l'alignement épaules – hanches – genoux, sans cambrer.","Tiens 2 secondes en haut, redescends lentement."],q:"glute bridge"},
   leg_swing:{n:"Balanciers de jambe",cat:"body",eq:"Debout, une main sur un mur ou un appareil",s:1,r:[12,12],side:1,rest:0,noKg:1,act:1,cue:["De profil au mur, balance doucement la jambe extérieure d'avant en arrière, genou souple.","Amplitude petite au début, puis moyenne. Le buste reste droit et le dos ne se creuse pas quand la jambe part en arrière.","Fais l'autre jambe."],q:"leg swings hip warm up"}
 });
@@ -736,7 +738,7 @@ function rWorkout(){
 function exCard(id,r){
   const ex=EX[id],n=setsFor(ex,wDate),sg=suggest(id,wDate),saved=r.ex[id]||[];
   const doneAll=saved.filter(x=>x&&x.ok).length>=n;
-  const unit=ex.t?"secondes":"répét.";const target=ex.t?ex.t+" s":ex.r[0]===ex.r[1]?ex.r[0]:ex.r[0]+"–"+ex.r[1];
+  const unit=ex.t?(ex.t>=120?"minutes":"secondes"):"répét.";const target=ex.t?(ex.t>=120?Math.round(ex.t/60)+" min":ex.t+" s"):ex.r[0]===ex.r[1]?ex.r[0]:ex.r[0]+"–"+ex.r[1];
   let rows="";
   for(let i=0;i<n;i++){const s=saved[i]||{};
     rows+=`<div class="set"><span class="n">${i+1}</span>
@@ -749,7 +751,7 @@ function exCard(id,r){
       ${ex.act?`<span class="tag act">activation</span>`:""}${ex.push?`<span class="tag act">serratus avant</span>`:""}${ex.superset?`<span class="tag">enchaîner avec le suivant</span>`:""}</div></div>
     <div class="small muted" style="margin-top:8px">🔧 ${h(ex.eq)}</div>
     <details><summary class="small" style="margin-top:6px;color:var(--blue)">Comment faire</summary><ol class="cues">${ex.cue.map(c=>`<li>${h(c)}</li>`).join("")}</ol></details>
-    <div class="exbtns"><button onclick="takePhoto('${id}')">📷 Photo de ma machine</button><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(ex.q)}" target="_blank" rel="noopener">🔎 Voir des images</a><button onclick="delPhoto('${id}')" class="photoDel hidden" data-for="${id}">🗑 Supprimer ma photo</button></div>
+    <div class="exbtns">${ex.t?`<button onclick="timerStart(${ex.t})" style="color:var(--blue);font-weight:700">⏱ Lancer ${target}</button>`:""}<button onclick="takePhoto('${id}')">📷 Photo de ma machine</button><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(ex.q)}" target="_blank" rel="noopener">🔎 Voir des images</a><button onclick="delPhoto('${id}')" class="photoDel hidden" data-for="${id}">🗑 Supprimer ma photo</button></div>
     ${sg.txt?`<div class="sug">${h(sg.txt)}</div>`:""}
     <div class="sethead"><span>#</span><span>${ex.noKg?"":ex.assist?"aide (kg)":"kg"}</span><span>${unit}</span><span>fait</span></div>${rows}</div>`;
 }
@@ -1519,7 +1521,7 @@ function rSettings(){
     <div class="card"><h2>Sauvegarde</h2>${bkCard()}<div class="muted small" style="margin-top:10px">Tu peux aussi exporter un fichier vers Fichiers ou iCloud Drive. Les photos des machines ne sont incluses dans aucune sauvegarde.</div>
       <button class="btn" style="margin-top:10px" onclick="exportData()">Exporter mes données</button>
       <button class="btn sec" style="margin-top:8px" onclick="$('#imp').click()">Restaurer une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)"></div>
-    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 26</div>`;
+    <div class="muted small" style="text-align:center;margin:20px 0">Recompo · version 27</div>`;
 }
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recompo-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?"))return;localStorage.setItem(KEY,JSON.stringify(d));db=load();toast("Sauvegarde restaurée");go("today")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
